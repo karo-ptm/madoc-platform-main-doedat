@@ -56,6 +56,20 @@
   color: #1a5b66;
 }
 
+/* Notification badge on nav links */
+.doedat-nav-badge {
+  display: inline-block;
+  background: #139b94;
+  color: #fff;
+  border-radius: 10px;
+  padding: 1px 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-left: 5px;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
 /* Hamburger button — hidden on desktop */
 .doedat-hamburger {
   display: none;

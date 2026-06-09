@@ -713,6 +713,16 @@ export function createRoutes(Components: RouteComponents): CreateRouteType {
       ],
     },
     {
+      path: '/messageboard',
+      element: <Components.PageLoader />,
+      children: [
+        {
+          path: '/messageboard',
+          element: <Components.MessageBoardPage />,
+        },
+      ],
+    },
+    {
       path: '/login',
       exact: true,
       element: <Components.LoginPage />,
