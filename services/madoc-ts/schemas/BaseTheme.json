@@ -1,0 +1,261 @@
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "thumbnail": {
+      "type": "string"
+    },
+    "theme": {
+      "$ref": "#/definitions/MadocTheme"
+    }
+  },
+  "required": [
+    "name",
+    "theme",
+    "version"
+  ],
+  "definitions": {
+    "MadocTheme": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/MadocThemeBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "custom": {
+              "$ref": "#/definitions/MadocThemeCustom"
+            }
+          }
+        }
+      ]
+    },
+    "MadocThemeBase": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "$ref": "#/definitions/HeaderTheme"
+        },
+        "accent": {
+          "type": "string",
+          "enum": [
+            "default"
+          ]
+        },
+        "siteContainer": {
+          "$ref": "#/definitions/SiteContainerTheme"
+        },
+        "footer": {
+          "$ref": "#/definitions/FooterTheme"
+        },
+        "global": {
+          "type": "string",
+          "enum": [
+            "default"
+          ]
+        },
+        "fonts": {
+          "type": "string",
+          "enum": [
+            "default"
+          ]
+        }
+      },
+      "required": [
+        "accent",
+        "fonts",
+        "footer",
+        "global",
+        "header",
+        "siteContainer"
+      ]
+    },
+    "HeaderTheme": {
+      "enum": [
+        "dark",
+        "default",
+        "midnight"
+      ],
+      "type": "string"
+    },
+    "SiteContainerTheme": {
+      "enum": [
+        "dark",
+        "default",
+        "light"
+      ],
+      "type": "string"
+    },
+    "FooterTheme": {
+      "enum": [
+        "dark",
+        "light"
+      ],
+      "type": "string"
+    },
+    "MadocThemeCustom": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "$ref": "#/definitions/5f960e3e2e87815f1d28c4d9b87c5a1f"
+        },
+        "accent": {
+          "$ref": "#/definitions/2465ba41b990ac278a27e94fc80de680"
+        },
+        "siteContainer": {
+          "$ref": "#/definitions/c8680ad2ae0ff85f6800663e1968c10f"
+        },
+        "footer": {
+          "$ref": "#/definitions/707af62e329a855f15bc72dc96445a8e"
+        },
+        "global": {
+          "$ref": "#/definitions/2c90d36b20396f72f9bf51b77fb57411"
+        },
+        "fonts": {
+          "$ref": "#/definitions/eea4564a3c2bbe3be73ec4cdbd482dd0"
+        }
+      }
+    },
+    "5f960e3e2e87815f1d28c4d9b87c5a1f": {
+      "type": "object",
+      "properties": {
+        "headerBackground": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "globalBackground": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "menuHoverBackground": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "headerText": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "searchBorder": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "searchBorderFocusColor": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "size": {
+          "type": [
+            "number",
+            "object"
+          ]
+        }
+      }
+    },
+    "2465ba41b990ac278a27e94fc80de680": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "secondary": {
+          "type": [
+            "string",
+            "object"
+          ]
+        }
+      }
+    },
+    "c8680ad2ae0ff85f6800663e1968c10f": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "containerBackground": {
+          "type": [
+            "string",
+            "object"
+          ]
+        }
+      }
+    },
+    "707af62e329a855f15bc72dc96445a8e": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "containerBackground": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "color": {
+          "type": [
+            "string",
+            "object"
+          ]
+        }
+      }
+    },
+    "2c90d36b20396f72f9bf51b77fb57411": {
+      "type": "object",
+      "properties": {
+        "maxWidth": {
+          "type": [
+            "string",
+            "object"
+          ]
+        }
+      }
+    },
+    "eea4564a3c2bbe3be73ec4cdbd482dd0": {
+      "type": "object",
+      "properties": {
+        "fontFamily": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "fontFamilyMono": {
+          "type": [
+            "string",
+            "object"
+          ]
+        }
+      }
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

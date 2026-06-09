@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "collection": {},
+    "taskId": {
+      "type": "string"
+    },
+    "flat": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "collection"
+  ],
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

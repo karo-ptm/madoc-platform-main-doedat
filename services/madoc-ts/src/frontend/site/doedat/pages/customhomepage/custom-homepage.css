@@ -1,0 +1,124 @@
+/* =========================================================================
+   ALGEMENE INTRO & WRAPPER STYLING
+   ========================================================================= */
+.doedat-bootstrap-wrapper {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #f8f9fa; /* De herkenbare Bootstrap lichtgrijze achtergrond */
+  color: #212529;
+  min-height: 100vh;
+}
+
+/* DE CENTRALE FIX: Dit centreert de content op brede schermen */
+.doedat-container {
+  width: 100%;
+  max-width: 1140px !important;
+  margin: 0 auto !important; /* Forceert het centreren */
+  padding: 0 15px !important;
+  box-sizing: border-box;
+}
+
+.doedat-main-wrapper {
+  padding-top: 0;
+  margin-top: 0;
+}
+
+/* =========================================================================
+   2. INTRO / WELCOME SECTION (Jouw exacte beproefde Hero look)
+   ========================================================================= */
+.doedat-intro-section {
+  background-color: #1a5b66;                /* De petrol basiskleur */
+  background-image: var(--hero-bg);         /* Dit vangt de afbeelding op vanuit React */
+  background-size: contain;                 /* Bloem schaalt netjes */
+  background-position: right center;        /* Bloem strak naar rechts */
+  background-repeat: no-repeat;
+  padding: 80px 0;
+  text-align: left;                         /* Tekst staat nu links, niet meer gecentreerd! */
+  border-bottom: none;
+  color: #ffffff;                           /* Maakt alle tekst in deze sectie wit */
+  position: relative;
+  margin-top: 0 !important;                 /* Sluit strak aan onder de sticky navbar */
+}
+
+.doedat-intro-section h1 {
+  font-size: 38px;
+  font-weight: 300;
+  line-height: 1.2;
+  margin-bottom: 20px;
+  color: #ffffff;                           /* Forceer wit voor de titel */
+  margin-top: 0;                            /* Voorkomt witruimte aan de bovenkant */
+}
+
+.doedat-lead {
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.9);         /* Lichtgrijze/witte tint voor de subtekst */
+  max-width: 650px;                         /* Voorkomt dat tekst te ver naar rechts loopt */
+  margin: 0 0 30px 0;                       /* Blijft links uitgelijnd */
+  line-height: 1.5;
+}
+
+/* De knoppen binnen de hero-sectie */
+.doedat-buttons-container {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.btn-doedat-primary {
+  background-color: #00a877;
+  color: #ffffff;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.btn-doedat-secondary {
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  padding: 10px 24px;
+  border-radius: 20px;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.doedat-hero-credit {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  opacity: 0.5;
+  font-size: 12px;
+  font-style: italic;
+  color: #ffffff;
+}
+
+/* =========================================================================
+   3. PROJECTS GRID LAYOUT
+   ========================================================================= */
+.doedat-main-content {
+  padding: 40px 0;
+}
+
+.doedat-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 30px;
+}
+
+/* =========================================================================
+   4. FOOTER
+   ========================================================================= */
+.doedat-footer {
+  text-align: center;
+  padding: 30px 0;
+  color: #6c757d;
+  font-size: 14px;
+  border-top: 1px solid #e5e5e5;
+  background: #ffffff;
+  margin-top: 60px;
+}

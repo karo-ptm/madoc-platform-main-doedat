@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "config": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "object",
+          "properties": {
+            "identifier": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "identifier"
+          ]
+        }
+      },
+      "required": [
+        "query"
+      ]
+    }
+  },
+  "required": [
+    "config"
+  ],
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

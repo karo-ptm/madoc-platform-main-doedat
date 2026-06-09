@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "number"
+    },
+    "label": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "thumbnail": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "summary"
+  ],
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

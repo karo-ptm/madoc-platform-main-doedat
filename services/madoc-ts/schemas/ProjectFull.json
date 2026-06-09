@@ -1,0 +1,518 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "number"
+    },
+    "collection_id": {
+      "type": "number"
+    },
+    "slug": {
+      "type": "string"
+    },
+    "capture_model_id": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "label": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "template": {
+      "type": "string"
+    },
+    "status": {
+      "type": "number"
+    },
+    "statistics": {
+      "type": "object",
+      "properties": {
+        "0": {
+          "type": "number"
+        },
+        "1": {
+          "type": "number"
+        },
+        "2": {
+          "type": "number"
+        },
+        "3": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    "content": {
+      "type": "object",
+      "properties": {
+        "manifests": {
+          "type": "number"
+        },
+        "canvases": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "canvases",
+        "manifests"
+      ]
+    },
+    "config": {
+      "$ref": "#/definitions/30cf5068c0f04f0a3ba12f444ae228b0"
+    }
+  },
+  "required": [
+    "capture_model_id",
+    "collection_id",
+    "config",
+    "content",
+    "id",
+    "label",
+    "slug",
+    "statistics",
+    "status",
+    "summary",
+    "task_id"
+  ],
+  "definitions": {
+    "T": {
+      "type": "object"
+    },
+    "T_1": {
+      "type": "object"
+    },
+    "MadocThemeBase": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "$ref": "#/definitions/HeaderTheme"
+        },
+        "accent": {
+          "type": "string",
+          "enum": [
+            "default"
+          ]
+        },
+        "siteContainer": {
+          "$ref": "#/definitions/SiteContainerTheme"
+        },
+        "footer": {
+          "$ref": "#/definitions/FooterTheme"
+        },
+        "global": {
+          "type": "string",
+          "enum": [
+            "default"
+          ]
+        }
+      },
+      "required": [
+        "accent",
+        "footer",
+        "global",
+        "header",
+        "siteContainer"
+      ]
+    },
+    "HeaderTheme": {
+      "enum": [
+        "dark",
+        "default",
+        "midnight"
+      ],
+      "type": "string"
+    },
+    "SiteContainerTheme": {
+      "enum": [
+        "dark",
+        "default",
+        "light"
+      ],
+      "type": "string"
+    },
+    "FooterTheme": {
+      "enum": [
+        "dark",
+        "light"
+      ],
+      "type": "string"
+    },
+    "MadocThemeCustom": {
+      "type": "object",
+      "properties": {
+        "header": {
+          "$ref": "#/definitions/0401f2f741528638b0822a2e2dd0a1fc"
+        },
+        "accent": {
+          "$ref": "#/definitions/6d0ff98e927bc7a52245590565e54b78"
+        },
+        "siteContainer": {
+          "$ref": "#/definitions/2ee55e91c5c92743fa84ea849165ac9f"
+        },
+        "footer": {
+          "$ref": "#/definitions/7991c4d60d5f2beadb873109e8d85e16"
+        },
+        "global": {
+          "$ref": "#/definitions/d820679a83f41809404cd3b745312032"
+        }
+      }
+    },
+    "0401f2f741528638b0822a2e2dd0a1fc": {
+      "type": "object",
+      "properties": {
+        "size": {
+          "type": "number"
+        },
+        "headerBackground": {
+          "type": "string"
+        },
+        "globalBackground": {
+          "type": "string"
+        },
+        "menuHoverBackground": {
+          "type": "string"
+        },
+        "headerText": {
+          "type": "string"
+        },
+        "searchBorder": {
+          "type": "string"
+        },
+        "searchBorderFocusColor": {
+          "type": "string"
+        }
+      }
+    },
+    "6d0ff98e927bc7a52245590565e54b78": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "string"
+        },
+        "secondary": {
+          "type": "string"
+        }
+      }
+    },
+    "2ee55e91c5c92743fa84ea849165ac9f": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "type": "string"
+        },
+        "containerBackground": {
+          "type": "string"
+        }
+      }
+    },
+    "7991c4d60d5f2beadb873109e8d85e16": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "type": "string"
+        },
+        "background": {
+          "type": "string"
+        },
+        "containerBackground": {
+          "type": "string"
+        }
+      }
+    },
+    "d820679a83f41809404cd3b745312032": {
+      "type": "object",
+      "properties": {
+        "maxWidth": {
+          "type": "string"
+        }
+      }
+    },
+    "30cf5068c0f04f0a3ba12f444ae228b0": {
+      "description": "Make all properties in T optional",
+      "type": "object",
+      "properties": {
+        "allowCollectionNavigation": {
+          "type": "boolean"
+        },
+        "allowManifestNavigation": {
+          "type": "boolean"
+        },
+        "allowCanvasNavigation": {
+          "type": "boolean"
+        },
+        "claimGranularity": {
+          "enum": [
+            "canvas",
+            "manifest"
+          ],
+          "type": "string"
+        },
+        "maxContributionsPerResource": {
+          "anyOf": [
+            {
+              "enum": [
+                false
+              ],
+              "type": "boolean"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "revisionApprovalsRequired": {
+          "type": "number"
+        },
+        "allowSubmissionsWhenCanvasComplete": {
+          "type": "boolean"
+        },
+        "randomlyAssignReviewer": {
+          "type": "boolean"
+        },
+        "manuallyAssignedReviewer": {
+          "type": "number"
+        },
+        "adminsAreReviewers": {
+          "type": "boolean"
+        },
+        "hideCompletedResources": {
+          "type": "boolean"
+        },
+        "contributionWarningTime": {
+          "anyOf": [
+            {
+              "enum": [
+                false
+              ],
+              "type": "boolean"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "randomlyAssignCanvas": {
+          "type": "boolean"
+        },
+        "priorityRandomness": {
+          "type": "boolean"
+        },
+        "skipAutomaticOCRImport": {
+          "type": "boolean"
+        },
+        "allowPersonalNotes": {
+          "type": "boolean"
+        },
+        "defaultEditorOrientation": {
+          "enum": [
+            "horizontal",
+            "vertical"
+          ],
+          "type": "string"
+        },
+        "skipManifestListingPage": {
+          "type": "boolean"
+        },
+        "hideStatistics": {
+          "type": "boolean"
+        },
+        "hideProjectCollectionNavigation": {
+          "type": "boolean"
+        },
+        "hideProjectManifestNavigation": {
+          "type": "boolean"
+        },
+        "searchStrategy": {
+          "type": "string",
+          "enum": [
+            "string"
+          ]
+        },
+        "hideManifestMetadataOnCanvas": {
+          "type": "boolean"
+        },
+        "hideCanvasThumbnailNavigation": {
+          "type": "boolean"
+        },
+        "showSearchFacetCount": {
+          "type": "boolean"
+        },
+        "miradorCanvasPage": {
+          "type": "boolean"
+        },
+        "contributionMode": {
+          "enum": [
+            "annotation",
+            "transcription"
+          ],
+          "type": "string"
+        },
+        "searchOptions": {
+          "type": "object",
+          "properties": {
+            "nonLatinFulltext": {
+              "type": "boolean"
+            },
+            "searchMultipleFields": {
+              "type": "boolean"
+            },
+            "onlyShowManifests": {
+              "type": "boolean"
+            }
+          }
+        },
+        "shortExpiryTime": {
+          "type": "string"
+        },
+        "longExpiryTime": {
+          "type": "string"
+        },
+        "modelPageOptions": {
+          "type": "object",
+          "properties": {
+            "fixedTranscriptionBar": {
+              "type": "boolean"
+            },
+            "preventContributionAfterRejection": {
+              "type": "boolean"
+            },
+            "preventContributionAfterSubmission": {
+              "type": "boolean"
+            },
+            "preventMultipleUserSubmissionsPerResource": {
+              "type": "boolean"
+            },
+            "showRandomManifestAfterSubmission": {
+              "type": "boolean"
+            },
+            "preventContributionAfterManifestUnassign": {
+              "type": "boolean"
+            }
+          }
+        },
+        "projectPageOptions": {
+          "type": "object",
+          "properties": {
+            "hideStartContributing": {
+              "type": "boolean"
+            },
+            "hideSearchButton": {
+              "type": "boolean"
+            },
+            "hideRandomManifest": {
+              "type": "boolean"
+            },
+            "hideRandomCanvas": {
+              "type": "boolean"
+            }
+          }
+        },
+        "manifestPageOptions": {
+          "type": "object",
+          "properties": {
+            "hideStartContributing": {
+              "type": "boolean"
+            },
+            "hideOpenInMirador": {
+              "type": "boolean"
+            },
+            "hideOpenInTheseus": {
+              "type": "boolean"
+            },
+            "hideSearchButton": {
+              "type": "boolean"
+            },
+            "hideRandomCanvas": {
+              "type": "boolean"
+            },
+            "hideFilterImages": {
+              "type": "boolean"
+            },
+            "directModelPage": {
+              "type": "boolean"
+            },
+            "showIIIFLogo": {
+              "type": "boolean"
+            }
+          }
+        },
+        "headerOptions": {
+          "type": "object",
+          "properties": {
+            "hideSiteTitle": {
+              "type": "boolean"
+            },
+            "hideProjectsLink": {
+              "type": "boolean"
+            },
+            "hideCollectionsLink": {
+              "type": "boolean"
+            },
+            "hideDashboardLink": {
+              "type": "boolean"
+            },
+            "hidePageNavLinks": {
+              "type": "boolean"
+            },
+            "hideSearchBar": {
+              "type": "boolean"
+            }
+          }
+        },
+        "activityStreams": {
+          "type": "object",
+          "properties": {
+            "manifest": {
+              "type": "boolean"
+            },
+            "canvas": {
+              "type": "boolean"
+            },
+            "curated": {
+              "type": "boolean"
+            },
+            "published": {
+              "type": "boolean"
+            }
+          }
+        },
+        "metadataSuggestions": {
+          "type": "object",
+          "properties": {
+            "manifest": {
+              "type": "boolean"
+            },
+            "collection": {
+              "type": "boolean"
+            },
+            "canvas": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

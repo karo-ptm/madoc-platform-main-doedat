@@ -1,0 +1,140 @@
+{
+  "cookieName": "madoc",
+  "tokenExpires": 1209600,
+  "tokenRefresh": 172800,
+  "defaultSiteConfiguration": {
+    "allowCollectionNavigation": true,
+    "allowManifestNavigation": true,
+    "allowCanvasNavigation": true,
+    "randomlyAssignCanvas": false,
+    "priorityRandomness": true,
+    "randomCanvas": true,
+    "claimGranularity": "canvas",
+    "maxContributionsPerResource": false,
+    "allowSubmissionsWhenCanvasComplete": false,
+    "randomlyAssignReviewer": false,
+    "manuallyAssignedReviewer": null,
+    "adminsAreReviewers": true,
+    "hideCompletedResources": false,
+    "revisionApprovalsRequired": 20,
+    "contributionWarningTime": false,
+    "skipAutomaticOCRImport": false,
+    "allowPersonalNotes": false,
+    "defaultEditorOrientation": "horizontal",
+    "skipManifestListingPage": false,
+    "hideStatistics": false,
+    "hideProjectCollectionNavigation": false,
+    "hideProjectManifestNavigation": false,
+    "searchStrategy": "websearch",
+    "hideManifestMetadataOnCanvas": false,
+    "hideCanvasThumbnailNavigation": false,
+    "showSearchFacetCount": false,
+    "miradorCanvasPage": false,
+    "universalViewerCanvasPage": false,
+    "contributionMode": "annotation",
+    "shortExpiryTime": "10",
+    "longExpiryTime": "1440",
+    "modelPageShowAnnotations": "when-open",
+    "modelPageShowDocument": "when-open",
+    "atlasBackground": "#f9f9f9",
+    "canvasPageShowAnnotations": "when-open",
+    "canvasPageShowDocument": "when-open",
+    "forkMode": false,
+    "reviewOptions": {
+      "allowMerging": false
+    },
+    "modelPageOptions": {
+      "fixedTranscriptionBar": false,
+      "preventContributionAfterRejection": false,
+      "preventContributionAfterSubmission": false,
+      "preventMultipleUserSubmissionsPerResource": false,
+      "showRandomManifestAfterSubmission": true,
+      "preventContributionAfterManifestUnassign": false,
+      "hideViewerControls": false,
+      "enableTooltipDescriptions": false,
+      "enableSplitView": false
+    },
+    "projectPageOptions": {
+      "hideStartContributing": false,
+      "hideSearchButton": false,
+      "hideRandomManifest": false,
+      "hideRandomCanvas": false,
+      "generatePDF": false,
+      "reviewerDashboard": false
+    },
+    "manifestPageOptions": {
+      "hideStartContributing": false,
+      "hideOpenInMirador": false,
+      "hideOpenInTheseus": false,
+      "hideSearchButton": false,
+      "hideRandomCanvas": false,
+      "generatePDF": false,
+      "showIIIFLogo": false,
+      "hideFilterImages": false,
+      "directModelPage": false
+    },
+    "headerOptions": {
+      "hideSiteTitle": false,
+      "hideProjectsLink": false,
+      "hideCollectionsLink": false,
+      "hideDashboardLink": false,
+      "hidePageNavLinks": false,
+      "hideSearchBar": false
+    },
+    "searchOptions": {
+      "nonLatinFulltext": false,
+      "searchMultipleFields": false,
+      "onlyShowManifests": false
+    },
+    "activityStreams": {
+      "manifest": true,
+      "canvas": false,
+      "curated": true,
+      "published": false
+    },
+    "metadataSuggestions": {
+      "collection": false,
+      "manifest": false,
+      "canvas": false
+    }
+  },
+  "permissions": {
+    "admin": ["site.admin", "tasks.admin", "models.admin"],
+    "trusted-user": [
+      "tasks.create",
+      "tasks.progress",
+      "models.revision",
+      "models.create",
+      "models.contribute",
+      "models.view_published",
+      "site.view"
+    ],
+    "reviewer": [
+      "tasks.create",
+      "tasks.progress",
+      "models.revision",
+      "models.create",
+      "models.contribute",
+      "models.view_published",
+      "site.view"
+    ],
+    "limited-reviewer": [
+      "tasks.create",
+      "tasks.progress",
+      "models.revision",
+      "models.contribute",
+      "models.view_published",
+      "site.view"
+    ],
+    "transcriber": ["tasks.progress", "models.revision", "models.contribute", "models.view_published", "site.view"],
+    "limited-transcriber": [
+      "tasks.progress",
+      "models.revision",
+      "models.contribute",
+      "models.view_published",
+      "site.view"
+    ],
+    "viewer": ["models.view_published", "site.view"],
+    "editor": ["models.view_published", "site.view"]
+  }
+}

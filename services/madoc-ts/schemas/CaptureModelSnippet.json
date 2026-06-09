@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "derivatives": {
+      "type": "number"
+    },
+    "id": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "derivedFrom": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "label"
+  ],
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

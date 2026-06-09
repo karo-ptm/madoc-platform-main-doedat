@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string"
+    },
+    "collection": {
+      "type": "number"
+    },
+    "manifest": {
+      "type": "number"
+    },
+    "canvas": {
+      "type": "number"
+    },
+    "page": {
+      "type": "number"
+    },
+    "slotIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

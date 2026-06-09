@@ -1,0 +1,86 @@
+/* De hoofdcontainer van één projectkaart */
+.doedat-card {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+  height: 100%;
+}
+
+.doedat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* De afbeelding bovenin de kaart */
+.card-image-placeholder {
+  height: 180px;
+  width: 100%;
+}
+
+/* De tekstcontainer binnen de kaart */
+.card-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.card-title {
+  font-size: 1.25rem;
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #1a5b66;
+}
+
+.card-text {
+  font-size: 0.95rem;
+  color: #495057;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  flex-grow: 1;
+
+  /* SLIMME CSS AFKAPPING OP 3 REGELS */
+  display: -webkit-box;
+  -webkit-line-clamp: 3; /* Maximaal 3 regels tonen, daarna afkappen */
+  -webkit-box-orient: vertical;  
+  overflow: hidden;
+}
+
+/* De progressiebalk styling */
+.doedat-progress-container {
+  margin-top: auto;
+}
+
+.progress-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 5px;
+}
+
+.progress-percent {
+  font-weight: bold;
+  color: #1a5b66;
+}
+
+.progress-status {
+  color: #6c757d;
+}
+
+.progress-bar-bg {
+  height: 8px;
+  background-color: #e9ecef;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background-color: #1a5b66;
+  border-radius: 4px;
+}

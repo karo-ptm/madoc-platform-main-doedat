@@ -1,0 +1,89 @@
+{
+  "type": "object",
+  "properties": {
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "collection_id": {
+            "type": "number"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "capture_model_id": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "summary": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "status": {
+            "type": "number"
+          },
+          "template": {
+            "type": "string"
+          },
+          "thumbnail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "capture_model_id",
+          "collection_id",
+          "id",
+          "label",
+          "slug",
+          "status",
+          "summary",
+          "task_id"
+        ]
+      }
+    },
+    "pagination": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "number"
+        },
+        "totalResults": {
+          "type": "number"
+        },
+        "totalPages": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "page",
+        "totalPages",
+        "totalResults"
+      ]
+    }
+  },
+  "required": [
+    "pagination",
+    "projects"
+  ],
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,44 @@
+{
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "slug": {
+      "type": "string"
+    },
+    "template": {
+      "type": "string"
+    },
+    "template_options": {},
+    "template_config": {},
+    "remote_template": {},
+    "duplicate_project_id": {
+      "type": [
+        "string",
+        "number"
+      ]
+    }
+  },
+  "required": [
+    "label",
+    "slug",
+    "summary"
+  ],
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
