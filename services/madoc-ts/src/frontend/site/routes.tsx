@@ -703,6 +703,16 @@ export function createRoutes(Components: RouteComponents): CreateRouteType {
       ],
     },
     {
+      path: '/about',
+      element: <Components.PageLoader />,
+      children: [
+        {
+          path: '/about',
+          element: <Components.AboutPage />,
+        },
+      ],
+    },
+    {
       path: '/login',
       exact: true,
       element: <Components.LoginPage />,

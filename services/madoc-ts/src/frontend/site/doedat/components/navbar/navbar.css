@@ -17,12 +17,10 @@
 .doedat-navbar-container {
   display: flex;
   justify-content: space-between;
-  align-items: center; /* Zorgt dat logo en menu op één onzichtbare lijn liggen */
+  align-items: center;
   width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
-  height: 100%; /* Gebruik de volledige 70px hoogte */
+  padding: 0 40px;
+  height: 100%;
 }
 
 .doedat-logo-link {
@@ -53,7 +51,73 @@
   transition: color 0.2s ease;
 }
 
-.doedat-nav-menu a:hover, 
+.doedat-nav-menu a:hover,
 .doedat-nav-menu a.active {
   color: #1a5b66;
+}
+
+/* Hamburger button — hidden on desktop */
+.doedat-hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 24px;
+  height: 18px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.doedat-hamburger span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background-color: #495057;
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+/* Animate to X when open */
+.doedat-hamburger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.doedat-hamburger.open span:nth-child(2) { opacity: 0; }
+.doedat-hamburger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+@media (max-width: 768px) {
+  .doedat-navbar {
+    height: auto;
+    min-height: 70px;
+  }
+
+  .doedat-navbar-container {
+    flex-wrap: wrap;
+    padding: 12px 20px;
+    height: auto;
+  }
+
+  .doedat-hamburger {
+    display: flex;
+  }
+
+  .doedat-nav-menu {
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    gap: 0;
+    padding: 8px 0 4px;
+  }
+
+  .doedat-nav-menu.open {
+    display: flex;
+  }
+
+  .doedat-nav-menu li {
+    width: 100%;
+  }
+
+  .doedat-nav-menu a {
+    display: block;
+    padding: 10px 0;
+    border-top: 1px solid #f0f0f0;
+  }
 }

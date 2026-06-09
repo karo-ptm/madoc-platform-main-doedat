@@ -51,4 +51,4 @@ export { CustomHomepage } from './doedat/pages/customhomepage/CustomHomepage';
 export { ProjectsPage } from './doedat/pages/projectspage/ProjectsPage';
 export { Navbar } from './doedat/components/navbar/Navbar';
 export { ProjectCard } from './doedat/components/projectcard/ProjectCard';
-export {AboutPage} from './doedat/pages/about/AboutPage';
+export {AboutPage} from './doedat/pages/aboutpage/AboutPage';
