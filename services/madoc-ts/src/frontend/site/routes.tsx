@@ -285,7 +285,7 @@ export function createRoutes(Components: RouteComponents): CreateRouteType {
         {
           path: '/projects/:slug',
           exact: true,
-          element: <Components.ViewProject />,
+          element: <Components.ProjectDetailPage />,
         },
         {
           path: '/projects/:slug/task-overview',

@@ -35,7 +35,15 @@
     "forum_meta_author": "Anoniem",
     "forum_view_task": "Bekijk taak →",
     "projects_title": "Sluit je aan bij een virtueel project",
-    "projects_intro":"Onderstaande projecten hebben je hulp nodig. Maak je keuze en doe mee!"
+    "projects_intro":"Onderstaande projecten hebben je hulp nodig. Maak je keuze en doe mee!",
+    "pdp_btn_start": "Direct starten",
+    "pdp_btn_guide": "Handleiding raadplegen",
+    "pdp_not_started": "Niet gestart",
+    "pdp_completed": "Voltooid",
+    "pdp_progress_count": "{{done}} van de {{total}} items afgewerkt",
+    "pdp_manifests_title": "Kies zelf waar je aan wilt starten",
+    "pdp_starting": "Even wachten…",
+    "pdp_loading": "Laden…"
   },
 
 

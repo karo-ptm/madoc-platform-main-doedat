@@ -35,7 +35,15 @@
     "forum_meta_author": "Anonyme",
     "forum_view_task": "Voir la tâche →",
     "projects_title": "Rejoignez un projet virtuel",
-    "projects_intro":"Les projets ci-dessous ont besoin de votre aide. Faites votre choix et participez !"
+    "projects_intro":"Les projets ci-dessous ont besoin de votre aide. Faites votre choix et participez !",
+    "pdp_btn_start": "Commencer maintenant",
+    "pdp_btn_guide": "Consulter le guide",
+    "pdp_not_started": "Pas commencé",
+    "pdp_completed": "Terminé",
+    "pdp_progress_count": "{{done}} sur {{total}} éléments complétés",
+    "pdp_manifests_title": "Choisissez par où commencer",
+    "pdp_starting": "Un instant…",
+    "pdp_loading": "Chargement…"
   },
 
 

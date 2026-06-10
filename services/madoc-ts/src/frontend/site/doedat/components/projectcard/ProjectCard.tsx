@@ -43,7 +43,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ projectSummaryData }) 
   if (fullProject?.statistics) {
     const stats = fullProject.statistics;
     const totalTasks = Object.values(stats).reduce((a: any, b: any) => Math.max(a, 0) + Math.max(b, 0), 0);
-    const completedTasks = Math.max(0, stats['3'] || 0);
+    const completedTasks = Math.max(0, (stats['2'] || 0) + (stats['3'] || 0));
     percentage = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
   }
 
