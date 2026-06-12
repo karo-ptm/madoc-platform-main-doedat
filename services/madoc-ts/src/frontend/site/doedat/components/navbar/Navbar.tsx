@@ -1,12 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import useDropdownMenu from 'react-accessible-dropdown-menu-hook';
 import { stringify } from 'query-string';
 import { useLocation } from 'react-router-dom';
+import Cookies from 'js-cookie';
 import { HrefLink } from '../../../../shared/utility/href-link';
 import { useUser, useSite } from '../../../../shared/hooks/use-site';
 import { PersonIcon } from '../../../../shared/icons/PersonIcon';
 import './navbar.css';
+
+const LANGUAGES = [
+  { label: 'Nederlands', code: 'nl' },
+  { label: 'English', code: 'en' },
+  { label: 'Français', code: 'fr' },
+  { label: 'Deutsch', code: 'de' },
+];
 
 const getMbNewCount = () =>
   parseInt(localStorage.getItem('mb_unread_count') || '0');
@@ -29,6 +37,16 @@ export const Navbar: React.FC = () => {
   const idxSiteAdmin = showAdmin ? 3 : -1;
   const idxReview = showReview ? 3 + (showAdmin ? 1 : 0) : -1;
   const idxLogout = 3 + (showAdmin ? 1 : 0) + (showReview ? 1 : 0);
+
+  const { i18n } = useTranslation();
+  const { buttonProps: langBtnProps, itemProps: langItemProps, isOpen: langIsOpen, setIsOpen: setLangIsOpen } =
+    useDropdownMenu(LANGUAGES.length);
+  const currentLang = LANGUAGES.find(l => l.code === i18n.language) || LANGUAGES[0];
+
+  useLayoutEffect(() => {
+    document.body.classList.add('doedat-active');
+    return () => document.body.classList.remove('doedat-active');
+  }, []);
 
   useEffect(() => {
     const handler = () => setNewMsgCount(getMbNewCount());
@@ -61,27 +79,52 @@ export const Navbar: React.FC = () => {
 
         <ul className={`doedat-nav-menu${menuOpen ? ' open' : ''}`}>
           <li>
-            <HrefLink href="/collecties" className="active" onClick={() => setMenuOpen(false)}>
+            <HrefLink href="/collecties" className={location.pathname.startsWith('/collecties') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
               {t('nav_projects')}
             </HrefLink>
           </li>
           {user && (
             <li>
-              <HrefLink href="/messageboard" onClick={() => setMenuOpen(false)}>
+              <HrefLink href="/messageboard" className={location.pathname.startsWith('/messageboard') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
                 {t('nav_messageboard')}
                 {newMsgCount > 0 && <span className="doedat-nav-badge">{newMsgCount}</span>}
               </HrefLink>
             </li>
           )}
           <li>
-            <HrefLink href="/about" onClick={() => setMenuOpen(false)}>
+            <HrefLink href="/about" className={location.pathname.startsWith('/about') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
               {t('nav_about')}
             </HrefLink>
           </li>
           <li>
-            <HrefLink href="/help" onClick={() => setMenuOpen(false)}>
+            <HrefLink href="/help" className={location.pathname.startsWith('/help') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
               {t('nav_help')}
             </HrefLink>
+          </li>
+          <li className="doedat-nav-lang">
+            <div className="doedat-nav-lang-wrap">
+              <button className="doedat-nav-lang-btn" {...langBtnProps}>
+                {currentLang.code.toUpperCase()} ▾
+              </button>
+              <ul className={`doedat-nav-lang-dropdown${langIsOpen ? ' open' : ''}`} role="menu">
+                {LANGUAGES.map((lng, key) => (
+                  <li key={lng.code}>
+                    <button
+                      style={{ fontWeight: lng.code === i18n.language ? 'bold' : undefined }}
+                      onClick={() => {
+                        localStorage.setItem('i18nextLng', lng.code);
+                        Cookies.set('i18next', lng.code);
+                        i18n.changeLanguage(lng.code);
+                        setLangIsOpen(false);
+                      }}
+                      {...langItemProps[key]}
+                    >
+                      {lng.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </li>
           <li className="doedat-nav-user">
             {user ? (

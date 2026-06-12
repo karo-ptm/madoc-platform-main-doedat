@@ -1,15 +1,27 @@
+/*
+  Verberg Madoc platform-headers (UserBar, GlobalSiteHeader) op doedat-pagina's.
+  CSS past toe zodra het stylesheet geladen is — vóór JS/hydration — waardoor
+  er geen flash is bij de eerste render. Alleen de div die .doedat-navbar bevat
+  (SiteContainerBackground) en de laatste div (GlobalFooter) blijven zichtbaar.
+*/
+#react-component > div:not(:has(.doedat-navbar)):not(:last-of-type) {
+  display: none !important;
+}
+
+/* Schuif de content 70px naar beneden zodat hij niet achter de vaste navbar valt */
+#react-component > div:has(.doedat-navbar) {
+  padding-top: 70px;
+}
+
 .doedat-navbar {
-  position: -webkit-sticky;
-  position: sticky;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 70px;
-  z-index: 10;
+  z-index: 200;
   background-color: #ffffff;
   box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  
-  /* FORCEER VERTICAAL CENTREREN VAN DE HELE BALK */
   display: flex !important;
   align-items: center !important;
 }
@@ -172,6 +184,55 @@ a.doedat-nav-login:hover { background: #124048; color: #fff; }
   padding-top: 4px;
 }
 
+/* ── Language switcher ────────────────────────────────────────── */
+
+.doedat-nav-lang { position: relative; }
+.doedat-nav-lang-wrap { position: relative; }
+
+.doedat-nav-lang-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #495057;
+  font-weight: 500;
+  font-size: 1rem;
+  padding: 0;
+}
+.doedat-nav-lang-btn:hover { color: #1a5b66; }
+
+.doedat-nav-lang-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  min-width: 130px;
+  z-index: 100;
+  list-style: none;
+  padding: 6px 0;
+  margin: 0;
+}
+.doedat-nav-lang-dropdown.open { display: block; }
+
+.doedat-nav-lang-dropdown li button {
+  display: block;
+  width: 100%;
+  padding: 8px 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  color: #495057;
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+.doedat-nav-lang-dropdown li button:hover {
+  background: #f5f5f5;
+  color: #1a5b66;
+}
+
 @media (max-width: 768px) {
   .doedat-navbar {
     height: auto;
@@ -229,4 +290,12 @@ a.doedat-nav-login:hover { background: #124048; color: #fff; }
     font-weight: 600;
   }
   a.doedat-nav-login:hover { background: none; color: #124048; }
+
+  .doedat-nav-lang-dropdown {
+    position: static;
+    box-shadow: none;
+    border-radius: 0;
+    border-top: 1px solid #f0f0f0;
+    min-width: unset;
+  }
 }

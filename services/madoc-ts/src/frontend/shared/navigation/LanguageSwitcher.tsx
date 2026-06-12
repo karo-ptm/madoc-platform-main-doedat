@@ -16,7 +16,8 @@ export const LanguageSwitcher: React.FC = () => {
     const supported = [
     { label: 'English', code: 'en' },
     { label: 'Nederlands', code: 'nl' },
-    { label: 'French', code: 'fr' }
+    { label: 'French', code: 'fr' },
+    { label: 'Deutch', code: 'de' }
   ];
 
   const { i18n } = useTranslation();
