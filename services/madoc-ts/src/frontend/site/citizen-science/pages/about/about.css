@@ -1,0 +1,29 @@
+/* about-page.css */
+.cs-page-content {
+  padding-top: 40px;
+  padding-bottom: 60px;
+}
+
+.page-header h1 {
+  font-size: 36px;
+  color: var(--cs-primary);
+  margin-bottom: 15px;
+}
+
+.lead-text {
+  font-size: 18px;
+  line-height: 1.6;
+  color: #495057;
+  margin-bottom: 25px;
+}
+
+.body-text {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #333333;
+  margin-bottom: 20px;
+}
+
+.body-text:last-child {
+  margin-bottom: 0;
+}

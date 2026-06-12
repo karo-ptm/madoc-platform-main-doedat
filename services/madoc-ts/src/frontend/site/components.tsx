@@ -47,4 +47,4 @@ export { ProjectReviewListingPage } from './pages/tasks/review-listing/project-r
 export { UserSettings } from './pages/user-settings';
 export { SiteTerms } from './pages/site-terms';
 export { BlocksPage } from './pages/blocks';
-export * from './doedat/doedat-components';
+export * from './citizen-science/citizen-science-components';

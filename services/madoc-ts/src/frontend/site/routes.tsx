@@ -1,7 +1,7 @@
 import React from 'react';
 import { CreateRouteType } from '../types';
 import { BlocksPage } from './pages/blocks';
-import { doeDatRoutes } from './doedat/doedat-routes';
+import { citizenScienceRoutes } from './citizen-science/citizen-science-routes';
 
 type BaseRouteComponents = typeof import('./components');
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
@@ -9,7 +9,7 @@ export interface RouteComponents extends BaseRouteComponents {}
 
 export function createRoutes(Components: RouteComponents): CreateRouteType {
   const routes = [
-    ...doeDatRoutes(Components),
+    ...citizenScienceRoutes(Components),
     {
       path: '/madoc/*',
       exact: true,

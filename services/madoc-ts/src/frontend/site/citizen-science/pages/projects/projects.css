@@ -1,0 +1,14 @@
+.cs-page-content {
+  padding-top: 40px;
+  padding-bottom: 60px;
+}
+
+.page-header h1 {
+  font-size: 36px;
+  color: var(--cs-primary);
+  margin-bottom: 15px;
+}
+
+.cs-page-content hr {
+  margin-bottom: 30px;
+}
