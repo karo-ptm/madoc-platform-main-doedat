@@ -1,6 +1,7 @@
 import React from 'react';
 import { CreateRouteType } from '../types';
 import { BlocksPage } from './pages/blocks';
+import { doeDatRoutes } from './doedat/doedat-routes';
 
 type BaseRouteComponents = typeof import('./components');
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
@@ -8,6 +9,7 @@ export interface RouteComponents extends BaseRouteComponents {}
 
 export function createRoutes(Components: RouteComponents): CreateRouteType {
   const routes = [
+    ...doeDatRoutes(Components),
     {
       path: '/madoc/*',
       exact: true,
@@ -262,22 +264,6 @@ export function createRoutes(Components: RouteComponents): CreateRouteType {
         },
       ],
     },
-        {
-      path: '/doedatprojects',
-      element: <Components.PageLoader />,
-      children: [
-        {
-          path: '/doedatprojects',
-          element: <Components.ProjectListLoader />,
-          children: [
-            {
-              index: true,
-              element: <Components.ProjectsPage />,
-            },
-          ],
-        },
-      ],
-    },
     {
       path: '/projects/:slug',
       element: <Components.ProjectLoader />,
@@ -285,7 +271,7 @@ export function createRoutes(Components: RouteComponents): CreateRouteType {
         {
           path: '/projects/:slug',
           exact: true,
-          element: <Components.ProjectDetailPage />,
+          element: <Components.ViewProject />,
         },
         {
           path: '/projects/:slug/task-overview',
@@ -689,36 +675,6 @@ export function createRoutes(Components: RouteComponents): CreateRouteType {
           path: '/dashboard',
           // Fallback here.
           element: <Components.UserDashboard />,
-        },
-      ],
-    },
-    {
-      path: '/',
-      element: <Components.PageLoader />,
-      children: [
-        {
-          path: '/',
-          element: <Components.CustomHomepage />,
-        },
-      ],
-    },
-    {
-      path: '/about',
-      element: <Components.PageLoader />,
-      children: [
-        {
-          path: '/about',
-          element: <Components.AboutPage />,
-        },
-      ],
-    },
-    {
-      path: '/messageboard',
-      element: <Components.PageLoader />,
-      children: [
-        {
-          path: '/messageboard',
-          element: <Components.MessageBoardPage />,
         },
       ],
     },

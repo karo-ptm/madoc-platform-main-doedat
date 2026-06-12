@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useMutation } from 'react-query';
 import { useTranslation } from 'react-i18next';
 import { useProject } from '@/frontend/site/hooks/use-project';
@@ -14,8 +14,7 @@ import './projectdetailpage.css';
 
 
 export const ProjectDetailPage: React.FC = () => {
-  const { t } = useTranslation();
-  const doedat = t('doedat', { returnObjects: true }) as any || {};
+  const { t } = useTranslation('doedat');
   const { data: project } = useProject();
   const { projectId } = useRouteContext();
   const api = useApi();
@@ -41,12 +40,22 @@ export const ProjectDetailPage: React.FC = () => {
     { forceFetchOnMount: true, enabled: !!project }
   );
 
+  const navigateToFirstCanvas = async (manifestId: number) => {
+    const structure = await api.getSiteManifestStructure(manifestId);
+    const firstCanvas = structure.items[0];
+    if (firstCanvas) {
+      navigate(`/collecties/${project!.slug}/manifests/${manifestId}/c/${firstCanvas.id}/annotate`);
+    } else {
+      navigate(`/collecties/${project!.slug}/manifests/${manifestId}`);
+    }
+  };
+
   const [startRandom, { isLoading: isStarting }] = useMutation(async () => {
     if (!project) return;
     try {
       const result = await api.randomlyAssignedManifest(project.slug, {});
       if (result?.manifest) {
-        navigate(`/projects/${project.slug}/manifests/${result.manifest}`);
+        await navigateToFirstCanvas(result.manifest);
       }
     } catch {
       navigate(`/projects/${project.slug}/manifests`);
@@ -59,7 +68,7 @@ export const ProjectDetailPage: React.FC = () => {
         <Navbar />
         <div className="doedat-main-wrapper doedat-page-content">
           <div className="doedat-container pdp-loading">
-            <p>{t('doedat.pdp_loading')}</p>
+            <p>{t('pdp_loading')}</p>
           </div>
         </div>
       </div>
@@ -91,9 +100,9 @@ export const ProjectDetailPage: React.FC = () => {
             >
               <div className="pdp-progress-overlay">
                 <div className="pdp-progress-endpoints">
-                  <span>{doedat.pdp_not_started}</span>
+                  <span>{t('pdp_not_started')}</span>
                   <span className="pdp-progress-percent">{percentage}%</span>
-                  <span>{doedat.pdp_completed}</span>
+                  <span>{t('pdp_completed')}</span>
                 </div>
                 <div className="pdp-progress-bar-bg">
                   <div
@@ -105,7 +114,7 @@ export const ProjectDetailPage: React.FC = () => {
                     aria-valuemax={100}
                   />
                 </div>
-                <p className="pdp-progress-count">{(doedat.pdp_progress_count as string || '').replace('{{done}}', String(completed)).replace('{{total}}', String(total))}</p>
+                <p className="pdp-progress-count">{(t('pdp_progress_count') as string || '').replace('{{done}}', String(completed)).replace('{{total}}', String(total))}</p>
               </div>
             </div>
 
@@ -123,10 +132,10 @@ export const ProjectDetailPage: React.FC = () => {
                   onClick={() => startRandom()}
                   disabled={isStarting}
                 >
-                  {isStarting ? doedat.pdp_starting : doedat.pdp_btn_start}
+                  {isStarting ? t('pdp_starting') : t('pdp_btn_start')}
                 </button>
                 <a className="pdp-btn-secondary" href="/help">
-                  {doedat.pdp_btn_guide}
+                  {t('pdp_btn_guide')}
                 </a>
               </div>
             </div>
@@ -136,12 +145,12 @@ export const ProjectDetailPage: React.FC = () => {
           {/* ── Not-started manifest grid ─────────────────────────── */}
           {manifests.length > 0 && (
             <section className="pdp-manifests-section">
-              <h2 className="pdp-section-title">{doedat.pdp_manifests_title}</h2>
+              <h2 className="pdp-section-title">{t('pdp_manifests_title')}</h2>
               <div className="pdp-manifests-grid">
                 {manifests.map((manifest: any) => (
-                  <Link
+                  <button
                     key={manifest.id}
-                    to={`/projects/${project.slug}/manifests/${manifest.id}`}
+                    onClick={() => navigateToFirstCanvas(manifest.id)}
                     className="pdp-manifest-card"
                   >
                     <div
@@ -152,10 +161,10 @@ export const ProjectDetailPage: React.FC = () => {
                           : undefined
                       }
                     />
-                  <LocaleString className="pdp-manifest-label">
+                    <LocaleString className="pdp-manifest-label">
                       {manifest.label || 'Naamloos'}
                     </LocaleString>
-                  </Link>
+                  </button>
                 ))}
               </div>
             </section>

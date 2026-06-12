@@ -3,7 +3,6 @@ import './projectcard.css';
 import { Link } from 'react-router-dom';
 import { useApi } from '@/frontend/shared/hooks/use-api';
 import { useQuery } from 'react-query';
-import { createLink } from '@/frontend/shared/utility/create-link';
 import { LocaleString } from '../../../../shared/components/LocaleString';
 
 // HELPERS
@@ -53,7 +52,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ projectSummaryData }) 
     ? projectSummaryData.thumbnail 
     : projectSummaryData.thumbnail?.id || projectSummaryData.templateOptions?.image || null;
 
-  const projectLink = createLink({ projectId: projectSummaryData.slug || projectSummaryData.id });
+  const projectLink = `/collecties/${projectSummaryData.slug || projectSummaryData.id}`;
 
   return (
     <Link to={projectLink} className="doedat-card" style={{ textDecoration: 'none', color: 'inherit' }}>

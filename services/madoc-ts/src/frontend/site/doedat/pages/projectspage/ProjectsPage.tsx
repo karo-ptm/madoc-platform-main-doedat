@@ -7,8 +7,7 @@ import './projectspage.css';
 
 export const ProjectsPage: React.FC = () => {
   const { resolvedData: projectsResponse, status } = useProjectList();
-  const { t } = useTranslation();
-  const doedat = t('doedat', { returnObjects: true }) as any || {};
+  const { t } = useTranslation('doedat');
   const projects = projectsResponse?.projects || [];
   const isLoadingList = status === 'loading';
 
@@ -21,15 +20,15 @@ export const ProjectsPage: React.FC = () => {
         <div className="doedat-container">
 
           <header className="page-header">
-            <h1>{doedat.projects_title || 'Alle Projecten'}</h1>
-            <p className="lead-text">{doedat.projects_intro || 'Onderstaande projecten hebben je hulp nodig. Maak je keuze en doe mee!'}</p>
+            <h1>{t('projects_title')}</h1>
+            <p className="lead-text">{t('projects_intro')}</p>
           </header>
 
           <hr />
 
-          {isLoadingList && <p style={{ textAlign: 'center', padding: '20px' }}>{doedat.loading_projects}</p>}
+          {isLoadingList && <p style={{ textAlign: 'center', padding: '20px' }}>{t('loading_projects')}</p>}
           {!isLoadingList && projects.length === 0 && (
-            <p style={{ textAlign: 'center', padding: '20px' }}>{doedat.no_projects}</p>
+            <p style={{ textAlign: 'center', padding: '20px' }}>{t('no_projects')}</p>
           )}
 
           <div className="doedat-projects-grid">

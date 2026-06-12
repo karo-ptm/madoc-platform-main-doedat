@@ -11,7 +11,7 @@ export async function createBackend(slug: string, jwt?: string, languages?: stri
     .init({
       fallbackLng: 'en',
       // lng: defaultLocale,
-      ns: ['madoc', 'capture-models'],
+      ns: ['madoc', 'capture-models', 'doedat'],
       defaultNS: 'madoc',
       supportedLngs: languages,
       saveMissing: process.env.NODE_ENV !== 'production',

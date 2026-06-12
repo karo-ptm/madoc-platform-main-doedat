@@ -11,8 +11,7 @@ type Props = {
 };
 
 export const NewMessageForm: React.FC<Props> = ({ onSubmit, onCancel, initialTaskUrl = '' }) => {
-  const { t } = useTranslation();
-  const doedat = t('doedat', { returnObjects: true }) as any || {};
+  const { t } = useTranslation('doedat');
 
   const [fields, setFields] = useState<NewMessageData>({ title: '', taskUrl: initialTaskUrl, body: '' });
 
@@ -25,43 +24,43 @@ export const NewMessageForm: React.FC<Props> = ({ onSubmit, onCancel, initialTas
 
   return (
     <form className="mb-form mb-new-form" onSubmit={handleSubmit}>
-      <h2>{doedat.forum_form_title || 'Nieuw bericht'}</h2>
+      <h2>{t('forum_form_title') || 'Nieuw bericht'}</h2>
       <label>
-        {doedat.forum_form_label_title || 'Titel'}
+        {t('forum_form_label_title') || 'Titel'}
         <input
           type="text"
           value={fields.title}
           onChange={e => setFields(p => ({ ...p, title: e.target.value }))}
-          placeholder={doedat.forum_form_placeholder_title || 'Korte omschrijving van je vraag'}
+          placeholder={t('forum_form_placeholder_title') || 'Korte omschrijving van je vraag'}
           required
         />
       </label>
       <label>
-        {doedat.forum_form_label_link || 'Link naar taak'}
+        {t('forum_form_label_link') || 'Link naar taak'}
         <input
           type="url"
           value={fields.taskUrl}
           onChange={e => setFields(p => ({ ...p, taskUrl: e.target.value }))}
-          placeholder="https://..."
+          placeholder={'https://...'}
         />
       </label>
       <label>
-        {doedat.forum_form_label_body || 'Bericht'}
+        {t('forum_form_label_body') || 'Bericht'}
         <textarea
           value={fields.body}
           onChange={e => setFields(p => ({ ...p, body: e.target.value }))}
-          placeholder={doedat.forum_form_placeholder_body || 'Beschrijf je vraag...'}
+          placeholder={t('forum_form_placeholder_body') || 'Beschrijf je vraag...'}
           rows={4}
           required
         />
       </label>
       <div className="mb-form-actions">
         <button type="submit" className="mb-btn-primary">
-          {doedat.forum_form_submit || 'Verstuur'}
+          {t('forum_form_submit') || 'Verstuur'}
         </button>
         {onCancel && (
           <button type="button" className="mb-btn-ghost" onClick={onCancel}>
-            {doedat.forum_btn_cancel || 'Annuleren'}
+            {t('forum_btn_cancel') || 'Annuleren'}
           </button>
         )}
       </div>

@@ -47,10 +47,4 @@ export { ProjectReviewListingPage } from './pages/tasks/review-listing/project-r
 export { UserSettings } from './pages/user-settings';
 export { SiteTerms } from './pages/site-terms';
 export { BlocksPage } from './pages/blocks';
-export { CustomHomepage } from './doedat/pages/customhomepage/CustomHomepage'; 
-export { ProjectsPage } from './doedat/pages/projectspage/ProjectsPage';
-export { Navbar } from './doedat/components/navbar/Navbar';
-export { ProjectCard } from './doedat/components/projectcard/ProjectCard';
-export {AboutPage} from './doedat/pages/aboutpage/AboutPage';
-export { ProjectDetailPage } from './doedat/pages/projectdetailpage/ProjectDetailPage';
-export { MessageBoardPage } from './doedat/pages/messageboard/MessageBoardPage';
+export * from './doedat/doedat-components';

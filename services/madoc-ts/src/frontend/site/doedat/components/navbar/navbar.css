@@ -30,7 +30,7 @@
 }
 
 .doedat-logo {
-  height: 40px;
+  height: 25px;
   width: auto;
   display: block;
 }
@@ -97,6 +97,81 @@
 .doedat-hamburger.open span:nth-child(2) { opacity: 0; }
 .doedat-hamburger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
 
+/* ── Login / Account dropdown ─────────────────────────────────── */
+
+a.doedat-nav-login {
+  color: #fff;
+  background: #1a5b66;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 6px 18px;
+  border-radius: 20px;
+  text-decoration: none;
+  transition: background 0.2s;
+  white-space: nowrap;
+  display: inline-block;
+}
+a.doedat-nav-login:hover { background: #124048; color: #fff; }
+
+.doedat-nav-user { position: relative; }
+.doedat-nav-user-wrap { position: relative; }
+
+.doedat-nav-user-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #495057;
+  font-weight: 500;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+}
+.doedat-nav-user-btn:hover { color: #1a5b66; }
+
+.doedat-nav-user-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  min-width: 200px;
+  z-index: 100;
+  list-style: none;
+  padding: 6px 0;
+  margin: 0;
+}
+.doedat-nav-user-dropdown.open { display: block; }
+
+.doedat-nav-user-dropdown li a,
+.doedat-nav-user-dropdown li button {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  text-decoration: none;
+  color: #495057;
+  font-size: 0.9rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  box-sizing: border-box;
+}
+.doedat-nav-user-dropdown li a:hover,
+.doedat-nav-user-dropdown li button:hover {
+  background: #f5f5f5;
+  color: #1a5b66;
+}
+
+.doedat-nav-separator-wrap {
+  border-top: 1px solid #eee;
+  margin-top: 4px;
+  padding-top: 4px;
+}
+
 @media (max-width: 768px) {
   .doedat-navbar {
     height: auto;
@@ -134,4 +209,24 @@
     padding: 10px 0;
     border-top: 1px solid #f0f0f0;
   }
+
+  .doedat-nav-user-dropdown {
+    position: static;
+    box-shadow: none;
+    border-radius: 0;
+    border-top: 1px solid #f0f0f0;
+    min-width: unset;
+  }
+
+  a.doedat-nav-login {
+    display: block;
+    padding: 10px 0;
+    border-top: 1px solid #f0f0f0;
+    background: none;
+    color: #1a5b66;
+    border-radius: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  a.doedat-nav-login:hover { background: none; color: #124048; }
 }

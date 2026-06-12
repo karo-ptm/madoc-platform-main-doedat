@@ -12,11 +12,7 @@ const backgroundflowerUrl = new URL('../../images/backgroundflower.png', import.
 export const CustomHomepage: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   const { resolvedData: projectsResponse, status } = useProjectList();
-const { t } = useTranslation();
-
-// 1. HAAL HET HELE DOEDAT-OBJECT OP UIT DE JSON
-  // Als de JSON nog niet herladen is door Madoc, vallen we terug op een leeg object {}
-  const doedat = t('doedat', { returnObjects: true }) as any || {};
+const { t } = useTranslation('doedat');
 
 
   useEffect(() => {
@@ -48,11 +44,11 @@ const { t } = useTranslation();
           style={{ '--hero-bg': `url(${backgroundflowerUrl})` } as React.CSSProperties}
         >
           <div className="doedat-container">
-         <h1 dangerouslySetInnerHTML={{ __html:doedat.hero_title || 'doedat.hero_title' }} />
-           <p className="doedat-lead" dangerouslySetInnerHTML={{ __html: doedat.hero_lead || 'doedat.hero_lead' }} />
+         <h1 dangerouslySetInnerHTML={{ __html: t('hero_title') }} />
+           <p className="doedat-lead" dangerouslySetInnerHTML={{ __html: t('hero_lead') }} />
             <div className="doedat-buttons-container">
-           <button className="btn-doedat-primary">{doedat.btn_active || 'Word actief !'}</button>
-              <button className="btn-doedat-secondary">{doedat.btn_read_more || 'Lees meer'}</button>
+           <button className="btn-doedat-primary">{t('btn_active')}</button>
+              <button className="btn-doedat-secondary">{t('btn_read_more')}</button>
             </div>
           </div>
           <span className="doedat-hero-credit">Image of Maarten Strack van Schijndel</span>
@@ -61,10 +57,10 @@ const { t } = useTranslation();
         {/* DYNAMISCHE PROJECTEN SECTIE */}
         <main className="doedat-main-content">
           <div className="doedat-container">
-            
-            {isLoadingList && <p style={{ textAlign: 'center', padding: '20px' }}>{doedat.loading_projects}</p>}
+
+            {isLoadingList && <p style={{ textAlign: 'center', padding: '20px' }}>{t('loading_projects')}</p>}
             {isClient && !isLoadingList && projects.length === 0 && (
-              <p style={{ textAlign: 'center', padding: '20px' }}>{doedat.no_projects}</p>
+              <p style={{ textAlign: 'center', padding: '20px' }}>{t('no_projects')}</p>
             )}
 
             <div className="doedat-projects-grid">
@@ -77,7 +73,7 @@ const { t } = useTranslation();
 
         <footer className="doedat-footer">
           <div className="doedat-container">
-            <p>{doedat.footer_text}</p>
+            <p>{t('footer_text')}</p>
           </div>
         </footer>
         

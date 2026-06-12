@@ -45,11 +45,9 @@ const formatDate = (iso: string) =>
   new Date(iso).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' });
 
 export const MessageBoardPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t } = useTranslation('doedat');
   const user = useUser();
-  const authorName = user?.name || t('doedat.forum_meta_author');
-
-   const doedat = t('doedat', { returnObjects: true }) as any || {};
+  const authorName = user?.name || t('forum_meta_author');
 
   const [messages, setMessages] = useState<Message[]>(loadMessages);
   const [seenCards, setSeenCards] = useState<Record<string, number>>(loadSeenCards);
@@ -143,16 +141,16 @@ export const MessageBoardPage: React.FC = () => {
       <Navbar />
       <div className="mb-page">
         <div className="mb-header">
-          <h1>{doedat.forum_title}</h1>
+          <h1>{t('forum_title')}</h1>
           <button className="mb-btn-primary" onClick={() => setShowNewForm(v => !v)}>
-            {showNewForm ? doedat.forum_btn_cancel : doedat.forum_btn_new_message}
+            {showNewForm ? t('forum_btn_cancel') : t('forum_btn_new_message')}
           </button>
         </div>
 
         <input
           className="mb-search"
           type="search"
-          placeholder={doedat.forum_search_placeholder}
+          placeholder={t('forum_search_placeholder')}
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
         />
@@ -164,7 +162,7 @@ export const MessageBoardPage: React.FC = () => {
               className={`mb-filter-btn${activeFilter === f ? ' active' : ''}`}
               onClick={() => setActiveFilter((cur: typeof activeFilter) => cur === f ? null : f)}
             >
-              {f === 'mine' ? doedat.forum_filter_mine : f === 'unread' ? doedat.forum_filter_unread : doedat.forum_filter_unanswered}
+              {f === 'mine' ? t('forum_filter_mine') : f === 'unread' ? t('forum_filter_unread') : t('forum_filter_unanswered')}
             </button>
           ))}
         </div>
@@ -179,8 +177,8 @@ export const MessageBoardPage: React.FC = () => {
         {displayMessages.length === 0 && !showNewForm && (
           <p className="mb-empty">
             {activeFilter || searchQuery.trim()
-              ? doedat.forum_empty_search_or_filter
-              : doedat.forum_empty_start}
+              ? t('forum_empty_search_or_filter')
+              : t('forum_empty_start')}
           </p>
         )}
 
@@ -203,9 +201,9 @@ export const MessageBoardPage: React.FC = () => {
                   >
                     {msg.replies.length > 0
                       ? msg.replies.length === 1 
-                       ? `${msg.replies.length} ${doedat.forum_btn_replies_one}`
-                       : `${msg.replies.length} ${doedat.forum_btn_replies_many}`
-                      : doedat.forum_btn_reply}
+                       ? `${msg.replies.length} ${t('forum_btn_replies_one')}`
+                       : `${msg.replies.length} ${t('forum_btn_replies_many')}`
+                      : t('forum_btn_reply')}
                     {expandedId === msg.id ? ' ▲' : ' ▼'}
                   </button>
                 </div>
@@ -214,7 +212,7 @@ export const MessageBoardPage: React.FC = () => {
 
                 {msg.taskUrl && (
                   <a href={msg.taskUrl} className="mb-task-link" target="_blank" rel="noopener noreferrer">
-                    {doedat.forum_view_task}
+                    {t('forum_view_task')}
                   </a>
                 )}
 
@@ -234,11 +232,11 @@ export const MessageBoardPage: React.FC = () => {
                       <textarea
                         value={replyDrafts[msg.id] || ''}
                         onChange={e => setReplyDrafts(prev => ({ ...prev, [msg.id]: e.target.value }))}
-                        placeholder={doedat.forum_form_placeholder_reply}
+                        placeholder={t('forum_form_placeholder_reply')}
                         rows={2}
                         required
                       />
-                      <button type="submit" className="mb-btn-primary">{doedat.forum_form_submit_reply}</button>
+                      <button type="submit" className="mb-btn-primary">{t('forum_form_submit_reply')}</button>
                     </form>
                   </div>
                 )}
