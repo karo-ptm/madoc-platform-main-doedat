@@ -1,17 +1,16 @@
 @import '../../citizen-science-theme.css';
 
 /*
-  Verberg Madoc platform-headers (UserBar, GlobalSiteHeader) op citizen-science-pagina's.
-  CSS past toe zodra het stylesheet geladen is — vóór JS/hydration — waardoor
-  er geen flash is bij de eerste render. Alleen de div die .cs-navbar bevat
-  (SiteContainerBackground) en de laatste div (GlobalFooter) blijven zichtbaar.
+  Verberg Madoc platform-headers (UserBar, GlobalSiteHeader) alleen op citizen-science-pagina's.
+  body:has(.cs-navbar) is alleen waar als .cs-navbar in de DOM staat, zodat
+  gewone Madoc-pagina's niet geraakt worden.
 */
-#react-component > div:not(:has(.cs-navbar)):not(:last-of-type) {
+body:has(.cs-navbar) #react-component > div:not(:has(.cs-navbar)):not(:last-of-type) {
   display: none !important;
 }
 
 /* Schuif de content 70px naar beneden zodat hij niet achter de vaste navbar valt */
-#react-component > div:has(.cs-navbar) {
+body:has(.cs-navbar) #react-component > div:has(.cs-navbar) {
   padding-top: 70px;
 }
 

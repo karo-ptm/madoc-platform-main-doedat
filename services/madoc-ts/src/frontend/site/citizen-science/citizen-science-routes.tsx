@@ -32,6 +32,12 @@ export function citizenScienceRoutes(Components: RouteComponents) {
         children: [{ index: true, element: <Components.Projects /> }],
       }],
     },
+    // Gebruikersdashboard
+    {
+      path: '/my-tasks',
+      element: <Components.PageLoader />,
+      children: [{ path: '/my-tasks', element: <Components.MyTasksPage /> }],
+    },
     // Project + taakpagina's
     {
       path: `/${slug}/:slug`,
@@ -49,12 +55,12 @@ export function citizenScienceRoutes(Components: RouteComponents) {
             {
               path: `/${slug}/:slug/manifests/:manifestId/annotate`,
               exact: true,
-              element: <Components.DoeDatTaskPage />,
+              element: <Components.CrowdsourcingTaskPage />,
             },
             {
               path: `/${slug}/:slug/manifests/:manifestId/c/:canvasId/annotate`,
               exact: true,
-              element: <Components.DoeDatTaskPage />,
+              element: <Components.CrowdsourcingTaskPage />,
             },
           ],
         },

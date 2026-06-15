@@ -5,4 +5,5 @@ export { ProjectCard } from './components/projectcard/ProjectCard';
 export { About } from './pages/about/About';
 export { ProjectDetail } from './pages/project-detail/ProjectDetail';
 export { MessageBoard } from './pages/message-board/MessageBoard';
-export { Task as DoeDatTaskPage } from './pages/task/Task';
+export { Task as CrowdsourcingTaskPage } from './pages/task/Task';
+export { UserDashboard as MyTasksPage } from './pages/user-dashboard/UserDashboard';

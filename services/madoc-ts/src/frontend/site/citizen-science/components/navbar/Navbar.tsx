@@ -25,12 +25,12 @@ export const Navbar: React.FC = () => {
   const showAdmin = !!user && user.scope.includes('site.admin');
   const reviewerRoles = ['admin', 'trusted-user', 'reviewer', 'limited-reviewer'];
   const showReview = !!user && (user.scope.includes('site.admin') || reviewerRoles.includes(user.site_role || '') || reviewerRoles.includes(user.role || ''));
-  const dropdownCount = 4 + (showAdmin ? 1 : 0) + (showReview ? 1 : 0);
+  const dropdownCount = 3 + (showAdmin ? 1 : 0) + (showReview ? 1 : 0);
 
   const { buttonProps, itemProps, isOpen, setIsOpen } = useDropdownMenu(dropdownCount);
-  const idxSiteAdmin = showAdmin ? 3 : -1;
-  const idxReview = showReview ? 3 + (showAdmin ? 1 : 0) : -1;
-  const idxLogout = 3 + (showAdmin ? 1 : 0) + (showReview ? 1 : 0);
+  const idxSiteAdmin = showAdmin ? 2 : -1;
+  const idxReview = showReview ? 2 + (showAdmin ? 1 : 0) : -1;
+  const idxLogout = 2 + (showAdmin ? 1 : 0) + (showReview ? 1 : 0);
 
   const { i18n } = useTranslation();
   const { buttonProps: langBtnProps, itemProps: langItemProps, isOpen: langIsOpen, setIsOpen: setLangIsOpen } =
@@ -131,17 +131,12 @@ export const Navbar: React.FC = () => {
                 </button>
                 <ul className={`cs-nav-user-dropdown${isOpen ? ' open' : ''}`} role="menu">
                   <li>
-                    <HrefLink href="/dashboard" {...itemProps[0]}>
-                      {t('nav_dashboard')}
+                    <HrefLink href="/my-tasks" {...itemProps[0]}>
+                      {t('nav_my_tasks')}
                     </HrefLink>
                   </li>
                   <li>
-                    <HrefLink href="/dashboard" {...itemProps[1]}>
-                      {t('nav_saved_tasks')}
-                    </HrefLink>
-                  </li>
-                  <li>
-                    <HrefLink href="/profile" {...itemProps[2]}>
+                    <HrefLink href="/profile" {...itemProps[1]}>
                       {t('nav_profile_settings')}
                     </HrefLink>
                   </li>

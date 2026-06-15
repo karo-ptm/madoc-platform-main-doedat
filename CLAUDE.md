@@ -62,7 +62,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 Ignore TS-fouten nodemodules is not installed in this project
 
-
+Keep in mind that the structure en code we provide is in a open source context
 
 ---
 
