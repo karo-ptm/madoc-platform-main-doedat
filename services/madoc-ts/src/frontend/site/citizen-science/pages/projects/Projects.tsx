@@ -7,7 +7,8 @@ import { ProjectCard } from '../../components/projectcard/ProjectCard';
 export const Projects: React.FC = () => {
   const { resolvedData: projectsResponse, status } = useProjectList();
   const { t } = useTranslation('citizen-science');
-  const projects = projectsResponse?.projects || [];
+  const allProjects = projectsResponse?.projects || [];
+  const projects = allProjects.filter((p: any) => p.status === 1);
   const isLoadingList = status === 'loading';
 
   return (

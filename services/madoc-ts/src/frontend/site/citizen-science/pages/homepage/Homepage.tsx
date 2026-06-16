@@ -21,14 +21,14 @@ export const Homepage: React.FC = () => {
   const projects = projectsResponse?.projects || [];
   const isLoadingList = status === 'loading';
 
-  const latestFiveProjects = projects.slice(-5).reverse();
+  const latestFiveProjects = projects.filter((p: any) => p.status === 1).slice(-5).reverse();
 
   return (
     <CsPage>
       <div className="cs-main-wrapper">
 
         <header
-          className="bg-[var(--cs-primary)] bg-[length:auto_100%] bg-right-center bg-no-repeat py-20 text-left text-white relative mt-0"
+          className="bg-[var(--cs-primary)] bg-[length:auto_100%] bg-[right_center] bg-no-repeat py-20 text-left text-white relative mt-0"
           style={{ backgroundImage: `var(--hero-bg, url(${citizenScienceConfig.heroBgUrl}))` } as React.CSSProperties}
         >
           <div className="cs-container">

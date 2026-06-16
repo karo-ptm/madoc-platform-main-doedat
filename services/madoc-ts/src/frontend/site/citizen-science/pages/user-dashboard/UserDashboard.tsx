@@ -78,7 +78,7 @@ function buildTaskLink(task: CrowdsourcingTask, projectSlug: string | undefined)
   if (parsedSubject.type === 'canvas' && task.subject_parent) {
     const parsedParent = parseUrn(task.subject_parent);
     if (parsedParent && parsedParent.type === 'manifest') {
-      return `/${collectiesSlug}/${projectSlug}/manifests/${parsedParent.id}/c/${parsedSubject.id}/annotate`;
+      return `/${collectiesSlug}/${projectSlug}/manifests/${parsedParent.id}/annotate`;
     }
   }
   return `/tasks/${task.id}`;
@@ -198,12 +198,24 @@ export const UserDashboard: React.FC = () => {
   const s = (t: CrowdsourcingTask) => t.status as number;
   const savedTasks = uniqueTasks.filter(t => {
     if (t.status !== 0 && t.status !== 1) return false;
-    // Manifest-level wrapper tasks hebben geen subject_parent; die zijn geen echte werkeenheden
+    // Verberg manifest-taken alleen als er een bijbehorende canvas-taak bestaat voor hetzelfde manifest
     const parsed = t.subject ? parseUrn(t.subject) : null;
-    if (parsed?.type === 'manifest' && !t.subject_parent) return false;
+    if (parsed?.type === 'manifest' && !t.subject_parent) {
+      return !uniqueTasks.some(other => other.subject_parent === t.subject);
+    }
     return true;
   });
-  const doneTasks = uniqueTasks.filter(t => s(t) === 2 || s(t) === 3 || s(t) === 5);
+  const doneTasks = uniqueTasks.filter(t => {
+    if (s(t) !== 2 && s(t) !== 3 && s(t) !== 5) return false;
+    const parsed = t.subject ? parseUrn(t.subject) : null;
+    if (parsed?.type === 'manifest' && !t.subject_parent) {
+      return !uniqueTasks.some(other => other.subject_parent === t.subject);
+    }
+    if (parsed?.type === 'canvas' && t.subject_parent) {
+      return !uniqueTasks.some(other => other.subject === t.subject_parent && !other.subject_parent);
+    }
+    return true;
+  });
   const doneCount = doneTasks.length;
   const userDoneCount = uniqueTasks.filter(t => s(t) === 3).length;
   const projectCount = new Set(uniqueTasks.filter(t => t.root_task).map(t => String(t.root_task))).size;

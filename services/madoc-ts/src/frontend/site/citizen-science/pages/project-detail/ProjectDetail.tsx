@@ -39,13 +39,7 @@ export const ProjectDetail: React.FC = () => {
   );
 
   const navigateToFirstCanvas = async (manifestId: number) => {
-    const structure = await api.getSiteManifestStructure(manifestId);
-    const firstCanvas = structure.items[0];
-    if (firstCanvas) {
-      navigate(`/${slug}/${project!.slug}/manifests/${manifestId}/c/${firstCanvas.id}/annotate`);
-    } else {
-      navigate(`/${slug}/${project!.slug}/manifests/${manifestId}`);
-    }
+    navigate(`/${slug}/${project!.slug}/manifests/${manifestId}/annotate`);
   };
 
   const [startRandom, { isLoading: isStarting }] = useMutation(async () => {

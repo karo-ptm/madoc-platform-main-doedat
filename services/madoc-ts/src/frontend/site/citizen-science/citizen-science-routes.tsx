@@ -37,11 +37,6 @@ export function citizenScienceRoutes(Components: RouteComponents) {
               exact: true,
               element: <Components.CrowdsourcingTaskPage />,
             },
-            {
-              path: `/${slug}/:slug/manifests/:manifestId/c/:canvasId/annotate`,
-              exact: true,
-              element: <Components.CrowdsourcingTaskPage />,
-            },
           ],
         },
       ],
