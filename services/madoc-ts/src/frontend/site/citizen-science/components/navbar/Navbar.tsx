@@ -8,12 +8,20 @@ import { HrefLink } from '../../../../shared/utility/href-link';
 import { useUser, useSite } from '../../../../shared/hooks/use-site';
 import { PersonIcon } from '../../../../shared/icons/PersonIcon';
 import { citizenScienceConfig } from '../../citizen-science-config';
-import './navbar.css';
 
 const LANGUAGES = citizenScienceConfig.supportedLanguages;
 
 const getMbNewCount = () =>
   parseInt(localStorage.getItem('cs_unread_count') || '0');
+
+const navLinkClass = (isActive: boolean) =>
+  `no-underline font-medium text-base transition-colors duration-200 hover:text-[var(--cs-primary)]
+   block py-[10px] border-t border-[#f0f0f0]
+   md:inline md:py-0 md:border-t-0
+   ${isActive ? 'text-[var(--cs-primary)]' : 'text-gray-600'}`;
+
+const dropdownItemClass =
+  'block w-full px-4 py-[10px] no-underline text-gray-600 text-[0.9rem] bg-transparent border-none cursor-pointer text-left box-border transition-colors duration-150 hover:bg-gray-100 hover:text-[var(--cs-primary)]';
 
 export const Navbar: React.FC = () => {
   const { t } = useTranslation('citizen-science');
@@ -56,56 +64,92 @@ export const Navbar: React.FC = () => {
 
   return (
     <nav className="cs-navbar">
-      <div className="cs-navbar-container">
+      <div className="flex justify-between items-center w-full px-10 h-full max-[768px]:flex-wrap max-[768px]:px-5 max-[768px]:py-3 max-[768px]:h-auto">
 
-        <HrefLink href="/" className="cs-logo-link">
-          <img src={citizenScienceConfig.logoUrl} alt={`${citizenScienceConfig.platformName} Logo`} className="cs-logo" />
+        <HrefLink href="/" className="flex items-center cursor-pointer no-underline">
+          <img src={citizenScienceConfig.logoUrl} alt={`${citizenScienceConfig.platformName} Logo`} className="h-[25px] w-auto block" />
         </HrefLink>
 
+        {/* Hamburger — only visible on mobile */}
         <button
-          className={`cs-hamburger${menuOpen ? ' open' : ''}`}
-          onClick={() => setMenuOpen((o: boolean) => !o)}
+          className="md:hidden flex flex-col justify-between w-6 h-[18px] bg-transparent border-none cursor-pointer p-0"
+          onClick={() => setMenuOpen(o => !o)}
           aria-label="Menu"
           aria-expanded={menuOpen}
         >
-          <span />
-          <span />
-          <span />
+          <span className={`block h-0.5 w-full bg-gray-600 rounded-sm transition-transform duration-200 ${menuOpen ? 'translate-y-2 rotate-45' : ''}`} />
+          <span className={`block h-0.5 w-full bg-gray-600 rounded-sm transition-opacity duration-200 ${menuOpen ? 'opacity-0' : ''}`} />
+          <span className={`block h-0.5 w-full bg-gray-600 rounded-sm transition-transform duration-200 ${menuOpen ? '-translate-y-2 -rotate-45' : ''}`} />
         </button>
 
-        <ul className={`cs-nav-menu${menuOpen ? ' open' : ''}`}>
+        {/* Nav menu */}
+        <ul className={`list-none m-0 p-0 gap-5 items-center
+          ${menuOpen ? 'flex flex-col w-full gap-0 py-2' : 'hidden'}
+          md:flex md:flex-row md:gap-5 md:w-auto md:py-0`}>
+
           <li>
-            <HrefLink href={`/${collectiesSlug}`} className={location.pathname.startsWith(`/${collectiesSlug}`) ? 'active' : ''} onClick={() => setMenuOpen(false)}>
+            <HrefLink
+              href={`/${collectiesSlug}`}
+              className={navLinkClass(location.pathname.startsWith(`/${collectiesSlug}`))}
+              onClick={() => setMenuOpen(false)}
+            >
               {t('nav_projects')}
             </HrefLink>
           </li>
+
           {user && (
             <li>
-              <HrefLink href="/messageboard" className={location.pathname.startsWith('/messageboard') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
+              <HrefLink
+                href="/messageboard"
+                className={navLinkClass(location.pathname.startsWith('/messageboard'))}
+                onClick={() => setMenuOpen(false)}
+              >
                 {t('nav_messageboard')}
-                {newMsgCount > 0 && <span className="cs-nav-badge">{newMsgCount}</span>}
+                {newMsgCount > 0 && (
+                  <span className="inline-block bg-[var(--cs-accent)] text-white rounded-[10px] px-[6px] py-[1px] text-[0.7rem] font-bold ml-[5px] align-middle leading-[1.4]">
+                    {newMsgCount}
+                  </span>
+                )}
               </HrefLink>
             </li>
           )}
+
           <li>
-            <HrefLink href="/about" className={location.pathname.startsWith('/about') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
+            <HrefLink
+              href="/about"
+              className={navLinkClass(location.pathname.startsWith('/about'))}
+              onClick={() => setMenuOpen(false)}
+            >
               {t('nav_about')}
             </HrefLink>
           </li>
           <li>
-            <HrefLink href="/help" className={location.pathname.startsWith('/help') ? 'active' : ''} onClick={() => setMenuOpen(false)}>
+            <HrefLink
+              href="/help"
+              className={navLinkClass(location.pathname.startsWith('/help'))}
+              onClick={() => setMenuOpen(false)}
+            >
               {t('nav_help')}
             </HrefLink>
           </li>
-          <li className="cs-nav-lang">
-            <div className="cs-nav-lang-wrap">
-              <button className="cs-nav-lang-btn" {...langBtnProps}>
+
+          {/* Language switcher */}
+          <li className="relative max-[768px]:border-t max-[768px]:border-[#f0f0f0] max-[768px]:w-full">
+            <div className="relative">
+              <button
+                className="bg-transparent border-none cursor-pointer text-gray-600 font-medium text-base p-0 hover:text-[var(--cs-primary)] transition-colors duration-200 max-[768px]:py-[10px]"
+                {...langBtnProps}
+              >
                 {currentLang.code.toUpperCase()} ▾
               </button>
-              <ul className={`cs-nav-lang-dropdown${langIsOpen ? ' open' : ''}`} role="menu">
+              <ul
+                className={`${langIsOpen ? 'block' : 'hidden'} absolute top-[calc(100%+8px)] right-0 bg-white rounded-lg shadow-[0_4px_16px_rgba(0,0,0,0.12)] min-w-[130px] z-[100] list-none p-[6px_0] m-0 max-[768px]:static max-[768px]:shadow-none max-[768px]:rounded-none max-[768px]:border-t max-[768px]:border-[#f0f0f0] max-[768px]:min-w-0`}
+                role="menu"
+              >
                 {LANGUAGES.map((lng, key) => (
                   <li key={lng.code}>
                     <button
+                      className={dropdownItemClass}
                       style={{ fontWeight: lng.code === i18n.language ? 'bold' : undefined }}
                       onClick={() => {
                         localStorage.setItem('i18nextLng', lng.code);
@@ -122,41 +166,34 @@ export const Navbar: React.FC = () => {
               </ul>
             </div>
           </li>
-          <li className="cs-nav-user">
+
+          {/* User section */}
+          <li className="relative max-[768px]:w-full">
             {user ? (
-              <div className="cs-nav-user-wrap">
-                <button className="cs-nav-user-btn" {...buttonProps}>
+              <div className="relative">
+                <button
+                  className="bg-transparent border-none cursor-pointer text-gray-600 font-medium text-base flex items-center gap-1 p-0 hover:text-[var(--cs-primary)] transition-colors duration-200 max-[768px]:py-[10px] max-[768px]:border-t max-[768px]:border-[#f0f0f0] max-[768px]:w-full"
+                  {...buttonProps}
+                >
                   <PersonIcon style={{ fontSize: '1.2em', fill: 'currentColor', flexShrink: 0 }} />
                   {user.name} ▾
                 </button>
-                <ul className={`cs-nav-user-dropdown${isOpen ? ' open' : ''}`} role="menu">
-                  <li>
-                    <HrefLink href="/my-tasks" {...itemProps[0]}>
-                      {t('nav_my_tasks')}
-                    </HrefLink>
-                  </li>
-                  <li>
-                    <HrefLink href="/profile" {...itemProps[1]}>
-                      {t('nav_profile_settings')}
-                    </HrefLink>
-                  </li>
+                <ul
+                  className={`${isOpen ? 'block' : 'hidden'} absolute top-[calc(100%+10px)] right-0 bg-white rounded-lg shadow-[0_4px_16px_rgba(0,0,0,0.12)] min-w-[200px] z-[100] list-none p-[6px_0] m-0 max-[768px]:static max-[768px]:shadow-none max-[768px]:rounded-none max-[768px]:border-t max-[768px]:border-[#f0f0f0] max-[768px]:min-w-0`}
+                  role="menu"
+                >
+                  <li><HrefLink href="/my-tasks" className={dropdownItemClass} {...itemProps[0]}>{t('nav_my_tasks')}</HrefLink></li>
+                  <li><HrefLink href="/profile" className={dropdownItemClass} {...itemProps[1]}>{t('nav_profile_settings')}</HrefLink></li>
                   {showAdmin && (
-                    <li>
-                      <a href={`/s/${site.slug}/admin`} {...itemProps[idxSiteAdmin]}>
-                        {t('nav_site_admin')}
-                      </a>
-                    </li>
+                    <li><a href={`/s/${site.slug}/admin`} className={dropdownItemClass} {...itemProps[idxSiteAdmin]}>{t('nav_site_admin')}</a></li>
                   )}
                   {showReview && (
-                    <li>
-                      <HrefLink href="/reviews" {...itemProps[idxReview]}>
-                        {t('nav_review')}
-                      </HrefLink>
-                    </li>
+                    <li><HrefLink href="/reviews" className={dropdownItemClass} {...itemProps[idxReview]}>{t('nav_review')}</HrefLink></li>
                   )}
-                  <li className="cs-nav-separator-wrap">
+                  <li className="border-t border-[#eee] mt-1 pt-1">
                     <a
                       href={`/s/${site.slug}/logout?${stringify({ redirect: `/s/${site.slug}/` })}`}
+                      className={dropdownItemClass}
                       {...itemProps[idxLogout]}
                     >
                       {t('nav_logout')}
@@ -165,14 +202,16 @@ export const Navbar: React.FC = () => {
                 </ul>
               </div>
             ) : (
-              <HrefLink href="/login" className="cs-nav-login">
+              <HrefLink
+                href="/login"
+                className="no-underline font-semibold whitespace-nowrap transition-colors duration-200 bg-[var(--cs-primary)] text-white text-[0.9rem] px-[18px] py-[6px] rounded-full inline-block hover:bg-[var(--cs-dark)] max-[768px]:block max-[768px]:py-[10px] max-[768px]:px-0 max-[768px]:bg-transparent max-[768px]:text-[var(--cs-primary)] max-[768px]:text-base max-[768px]:border-t max-[768px]:border-[#f0f0f0] max-[768px]:rounded-none hover:max-[768px]:bg-transparent hover:max-[768px]:text-[var(--cs-dark)]"
+              >
                 {t('nav_login')}
               </HrefLink>
             )}
           </li>
 
         </ul>
-
       </div>
     </nav>
   );

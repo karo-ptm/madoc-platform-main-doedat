@@ -1,9 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProjectList } from '@/frontend/site/hooks/use-project-list';
-import { Navbar } from '../../components/navbar/Navbar';
+import { CsPage } from '../../components/CsPage';
 import { ProjectCard } from '../../components/projectcard/ProjectCard';
-import './projects.css';
 
 export const Projects: React.FC = () => {
   const { resolvedData: projectsResponse, status } = useProjectList();
@@ -12,21 +11,20 @@ export const Projects: React.FC = () => {
   const isLoadingList = status === 'loading';
 
   return (
-    <div className="cs-bootstrap-wrapper">
-      <Navbar />
-      <div className="cs-main-wrapper cs-page-content">
+    <CsPage>
+      <div className="cs-main-wrapper pt-10 pb-16">
         <div className="cs-container">
 
-          <header className="page-header">
-            <h1>{t('projects_title')}</h1>
-            <p className="lead-text">{t('projects_intro')}</p>
+          <header className="mb-4">
+            <h1 className="text-4xl text-[var(--cs-primary)] mb-4">{t('projects_title')}</h1>
+            <p className="text-lg leading-relaxed text-gray-600 mb-6">{t('projects_intro')}</p>
           </header>
 
-          <hr />
+          <hr className="mb-8" />
 
-          {isLoadingList && <p style={{ textAlign: 'center', padding: '20px' }}>{t('loading_projects')}</p>}
+          {isLoadingList && <p className="text-center py-5">{t('loading_projects')}</p>}
           {!isLoadingList && projects.length === 0 && (
-            <p style={{ textAlign: 'center', padding: '20px' }}>{t('no_projects')}</p>
+            <p className="text-center py-5">{t('no_projects')}</p>
           )}
 
           <div className="cs-projects-grid">
@@ -37,6 +35,6 @@ export const Projects: React.FC = () => {
 
         </div>
       </div>
-    </div>
+    </CsPage>
   );
 };

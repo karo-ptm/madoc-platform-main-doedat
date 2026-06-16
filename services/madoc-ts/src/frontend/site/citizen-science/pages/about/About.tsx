@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navbar } from '../../components/navbar/Navbar';
-import './about.css';
+import { CsPage } from '../../components/CsPage';
 
 export const About: React.FC = () => {
   const { t } = useTranslation('citizen-science');
@@ -12,28 +11,26 @@ export const About: React.FC = () => {
   ].filter(Boolean);
 
   return (
-    <div className="cs-bootstrap-wrapper">
-      <Navbar />
-
-      <div className="cs-main-wrapper cs-page-content">
+    <CsPage>
+      <div className="cs-main-wrapper pt-10 pb-16">
         <div className="cs-container">
 
-          <header className="page-header">
-            <h1>{t('about_title')}</h1>
-            <p className="lead-text">{t('about_intro')}</p>
+          <header className="mb-4">
+            <h1 className="text-4xl text-[var(--cs-primary)] mb-4">{t('about_title')}</h1>
+            <p className="text-lg leading-relaxed text-gray-600 mb-6">{t('about_intro')}</p>
           </header>
 
-          <hr />
+          <hr className="mb-8" />
 
-          <section className="content-section">
+          <section>
             <h2>{t('about_section1_title')}</h2>
             {section1Paragraphs.map((paragraph, index) => (
-              <p key={index} className="body-text">{paragraph}</p>
+              <p key={index} className="text-base leading-relaxed text-gray-800 mb-5 last:mb-0">{paragraph}</p>
             ))}
           </section>
 
         </div>
       </div>
-    </div>
+    </CsPage>
   );
 };

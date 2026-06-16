@@ -25,6 +25,8 @@ function hasAllFieldsFilled(revision: any): boolean {
   return true;
 }
 
+const btnBase = 'flex-1 px-4 py-[9px] text-[0.9rem] font-semibold rounded cursor-pointer transition-[background,color,border-color] duration-[0.15s] disabled:opacity-55 disabled:cursor-not-allowed';
+
 export const SubmitButtons: EditorRenderingConfig['SubmitButton'] = ({ afterSave }) => {
   const { t } = useTranslation('citizen-science');
   const routeContext = useRouteContext();
@@ -59,20 +61,20 @@ export const SubmitButtons: EditorRenderingConfig['SubmitButton'] = ({ afterSave
   if (!currentRevision) return null;
 
   return (
-    <div className="ddt-submit-buttons">
+    <div className="px-5 py-3">
       {showValidationError && (
-        <p className="ddt-submit-error">
+        <p className="text-[#c0392b] text-[0.85rem] m-0 mb-2">
           {t('submit_validation_error')}
         </p>
       )}
       {savedDraft && (
-        <p className="ddt-submit-saved">
+        <p className="text-[var(--cs-secondary)] text-[0.85rem] m-0 mb-2">
           {t('task_saved')}
         </p>
       )}
-      <div className="ddt-submit-row">
+      <div className="flex gap-[10px]">
         <button
-          className="ddt-btn ddt-btn--secondary"
+          className={`${btnBase} bg-white text-[var(--cs-primary)] border-2 border-[var(--cs-primary)] hover:bg-[var(--cs-primary)] hover:text-white`}
           disabled={isLoading}
           onClick={() => {
             setShowValidationError(false);
@@ -83,7 +85,7 @@ export const SubmitButtons: EditorRenderingConfig['SubmitButton'] = ({ afterSave
           {isLoading ? '…' : t('task_save_draft')}
         </button>
         <button
-          className="ddt-btn ddt-btn--primary"
+          className={`${btnBase} bg-[var(--cs-secondary)] text-white border-2 border-[var(--cs-secondary)] hover:bg-[#00865f] hover:border-[#00865f]`}
           disabled={isLoading}
           onClick={() => {
             setSavedDraft(false);

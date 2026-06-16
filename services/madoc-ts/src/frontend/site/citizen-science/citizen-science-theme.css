@@ -4,3 +4,62 @@
   --cs-accent:    #139b94;
   --cs-dark:      #124048;
 }
+
+/* Shared wrapper used across all citizen science pages */
+.cs-bootstrap-wrapper {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: #f8f9fa;
+  color: #212529;
+  min-height: 100vh;
+}
+
+/* Centered content container — !important overrides Madoc base styles */
+.cs-container {
+  width: 100%;
+  max-width: 1140px !important;
+  margin: 0 auto !important;
+  padding: 0 15px !important;
+  box-sizing: border-box;
+}
+
+/* Auto-fill project card grid */
+.cs-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 30px;
+}
+
+/*
+  Verberg Madoc platform-headers (UserBar, GlobalSiteHeader) alleen op citizen-science-pagina's.
+  body:has(.cs-navbar) is alleen waar als .cs-navbar in de DOM staat, zodat
+  gewone Madoc-pagina's niet geraakt worden.
+*/
+body:has(.cs-navbar) #react-component > div:not(:has(.cs-navbar)):not(:last-of-type) {
+  display: none !important;
+}
+
+/* Schuif de content 70px naar beneden zodat hij niet achter de vaste navbar valt */
+body:has(.cs-navbar) #react-component > div:has(.cs-navbar) {
+  padding-top: 70px;
+}
+
+/* Fixed navbar — uses !important to override Madoc layout rules */
+.cs-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  z-index: 200;
+  background-color: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  display: flex !important;
+  align-items: center !important;
+}
+
+@media (max-width: 768px) {
+  .cs-navbar {
+    height: auto;
+    min-height: 70px;
+  }
+}

@@ -3,8 +3,6 @@ import { Navbar } from '../../components/navbar/Navbar';
 import { MessageForm, MessageFormData } from '../../components/messageform/MessageForm';
 import { useUser } from '../../../../shared/hooks/use-site';
 import { useTranslation } from 'react-i18next';
-import '../../components/messageform/messageform.css';
-import './message-board.css';
 
 type Reply = { id: string; author: string; body: string; createdAt: string; };
 type Message = {
@@ -43,6 +41,17 @@ const syncUnread = (msgs: Message[], seen: Record<string, number>) => {
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' });
+
+const btnPrimary = 'bg-[var(--cs-primary)] text-white border-none px-[18px] py-[10px] rounded text-[0.95rem] font-medium cursor-pointer transition-colors duration-200 hover:bg-[var(--cs-dark)]';
+const btnGhost = 'bg-transparent border border-gray-300 px-3 py-1.5 rounded text-[0.85rem] text-gray-600 cursor-pointer whitespace-nowrap transition-[border-color,color] duration-200 hover:border-[var(--cs-primary)] hover:text-[var(--cs-primary)]';
+
+const filterBtnClass = (isActive: boolean) =>
+  'border rounded-full px-[14px] py-[5px] text-[0.85rem] cursor-pointer transition-[border-color,background-color,color] duration-200 ' +
+  (isActive
+    ? 'bg-[var(--cs-primary)] border-[var(--cs-primary)] text-white'
+    : 'bg-transparent border-gray-300 text-gray-600 hover:border-[var(--cs-primary)] hover:text-[var(--cs-primary)]');
+
+const inputClass = 'py-[9px] px-3 border border-gray-300 rounded text-[0.95rem] font-[inherit] resize-y transition-colors duration-200 focus:outline-none focus:border-[var(--cs-primary)]';
 
 export const MessageBoard: React.FC = () => {
   const { t } = useTranslation('citizen-science');
@@ -137,29 +146,29 @@ export const MessageBoard: React.FC = () => {
   };
 
   return (
-    <div className="mb-page-wrapper">
+    <div className="bg-gray-50 min-h-screen">
       <Navbar />
-      <div className="mb-page">
-        <div className="mb-header">
-          <h1>{t('forum_title')}</h1>
-          <button className="mb-btn-primary" onClick={() => setShowNewForm(v => !v)}>
+      <div className="max-w-[800px] mx-auto px-5 pt-10 pb-16">
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-[32px] text-[var(--cs-primary)] m-0">{t('forum_title')}</h1>
+          <button className={btnPrimary} onClick={() => setShowNewForm(v => !v)}>
             {showNewForm ? t('forum_btn_cancel') : t('forum_btn_new_message')}
           </button>
         </div>
 
         <input
-          className="mb-search"
+          className={`${inputClass} w-full mb-5 box-border`}
           type="search"
           placeholder={t('forum_search_placeholder')}
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
         />
 
-        <div className="mb-filters">
+        <div className="flex gap-2 mb-5 flex-wrap">
           {(['mine', 'unread', 'unanswered'] as const).map(f => (
             <button
               key={f}
-              className={`mb-filter-btn${activeFilter === f ? ' active' : ''}`}
+              className={filterBtnClass(activeFilter === f)}
               onClick={() => setActiveFilter((cur: typeof activeFilter) => cur === f ? null : f)}
             >
               {f === 'mine' ? t('forum_filter_mine') : f === 'unread' ? t('forum_filter_unread') : t('forum_filter_unanswered')}
@@ -175,68 +184,66 @@ export const MessageBoard: React.FC = () => {
         )}
 
         {displayMessages.length === 0 && !showNewForm && (
-          <p className="mb-empty">
+          <p className="text-gray-500 text-[0.95rem] text-center py-10">
             {activeFilter || searchQuery.trim()
               ? t('forum_empty_search_or_filter')
               : t('forum_empty_start')}
           </p>
         )}
 
-        <div className="mb-list">
+        <div className="flex flex-col gap-2">
           {displayMessages.map((msg: Message) => {
             const unread = isUnread(msg);
             return (
-              <div key={msg.id} className={`mb-card${unread ? ' mb-card--unread' : ''}`}>
-                <div className="mb-card-header">
-                  <div className="mb-card-title-block">
-                    <h3>
-                      {unread && <span className="mb-unread-dot" aria-label="nieuw" />}
+              <div key={msg.id} className="border border-gray-200 rounded-lg px-4 py-3 bg-white">
+                <div className="flex justify-between items-center gap-3 mb-1">
+                  <div>
+                    <h3 className={`m-0 mb-[2px] text-[0.95rem] text-[var(--cs-primary)] flex items-center gap-[6px] ${unread ? 'font-bold' : 'font-medium'}`}>
+                      {unread && <span className="inline-block w-2 h-2 rounded-full bg-green-500 flex-shrink-0" aria-label="nieuw" />}
                       {msg.title}
                     </h3>
-                    <span className="mb-meta">{msg.author} · {formatDate(msg.createdAt)}</span>
+                    <span className="text-xs text-gray-400">{msg.author} · {formatDate(msg.createdAt)}</span>
                   </div>
-                  <button
-                    className="mb-btn-ghost"
-                    onClick={() => handleToggleExpand(msg.id)}
-                  >
+                  <button className={btnGhost} onClick={() => handleToggleExpand(msg.id)}>
                     {msg.replies.length > 0
-                      ? msg.replies.length === 1 
-                       ? `${msg.replies.length} ${t('forum_btn_replies_one')}`
-                       : `${msg.replies.length} ${t('forum_btn_replies_many')}`
+                      ? msg.replies.length === 1
+                        ? `${msg.replies.length} ${t('forum_btn_replies_one')}`
+                        : `${msg.replies.length} ${t('forum_btn_replies_many')}`
                       : t('forum_btn_reply')}
                     {expandedId === msg.id ? ' ▲' : ' ▼'}
                   </button>
                 </div>
 
-                <p className="mb-body">{msg.body}</p>
+                <p className="text-[0.9rem] text-[#555] leading-[1.4] my-1 mb-[6px] line-clamp-2">{msg.body}</p>
 
                 {msg.taskUrl && (
-                  <a href={msg.taskUrl} className="mb-task-link" target="_blank" rel="noopener noreferrer">
+                  <a href={msg.taskUrl} className="inline-block text-[0.85rem] text-[var(--cs-primary)] no-underline mb-1 hover:underline" target="_blank" rel="noopener noreferrer">
                     {t('forum_view_task')}
                   </a>
                 )}
 
                 {expandedId === msg.id && (
-                  <div className="mb-replies">
+                  <div className="mt-3 border-t border-gray-100 pt-3 flex flex-col gap-2">
                     {msg.replies.length > 0 && (
-                      <div className="mb-replies-list">
+                      <div className="flex flex-col gap-[6px]">
                         {msg.replies.map(reply => (
-                          <div key={reply.id} className="mb-reply">
-                            <span className="mb-meta">{reply.author} · {formatDate(reply.createdAt)}</span>
-                            <p>{reply.body}</p>
+                          <div key={reply.id} className="bg-gray-50 border-l-[3px] border-[var(--cs-primary)] rounded-r-[6px] py-2 px-3 ml-2">
+                            <span className="text-xs text-gray-400">{reply.author} · {formatDate(reply.createdAt)}</span>
+                            <p className="m-0 mt-1 text-[0.9rem] text-gray-800 leading-[1.5]">{reply.body}</p>
                           </div>
                         ))}
                       </div>
                     )}
-                    <form className="mb-form mb-reply-form" onSubmit={e => handleSubmitReply(e, msg.id)}>
+                    <form className="flex flex-col gap-[14px] mt-1" onSubmit={e => handleSubmitReply(e, msg.id)}>
                       <textarea
+                        className={inputClass}
                         value={replyDrafts[msg.id] || ''}
                         onChange={e => setReplyDrafts(prev => ({ ...prev, [msg.id]: e.target.value }))}
                         placeholder={t('forum_form_placeholder_reply')}
                         rows={2}
                         required
                       />
-                      <button type="submit" className="mb-btn-primary">{t('forum_form_submit_reply')}</button>
+                      <button type="submit" className={btnPrimary}>{t('forum_form_submit_reply')}</button>
                     </form>
                   </div>
                 )}

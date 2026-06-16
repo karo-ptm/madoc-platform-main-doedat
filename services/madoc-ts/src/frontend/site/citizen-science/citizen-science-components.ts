@@ -1,3 +1,4 @@
+import './citizen-science-theme.css';
 export { Homepage as CSHomepage } from './pages/homepage/Homepage';
 export { Projects } from './pages/projects/Projects';
 export { Navbar } from './components/navbar/Navbar';

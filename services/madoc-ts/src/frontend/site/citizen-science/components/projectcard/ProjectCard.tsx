@@ -1,5 +1,4 @@
 import React from 'react';
-import './projectcard.css';
 import { Link } from 'react-router-dom';
 import { useApi } from '@/frontend/shared/hooks/use-api';
 import { useQuery } from 'react-query';
@@ -47,49 +46,45 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ projectSummaryData }) 
     percentage = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
   }
 
- 
-  
-  const imageUrl = typeof projectSummaryData.thumbnail === 'string' 
-    ? projectSummaryData.thumbnail 
+  const imageUrl = typeof projectSummaryData.thumbnail === 'string'
+    ? projectSummaryData.thumbnail
     : projectSummaryData.thumbnail?.id || projectSummaryData.templateOptions?.image || null;
 
   const projectLink = `/${citizenScienceConfig.collectiesSlug}/${projectSummaryData.slug || projectSummaryData.id}`;
 
   return (
-    <Link to={projectLink} className="cs-card" style={{ textDecoration: 'none', color: 'inherit' }}>
-      <div 
-        className="card-image-placeholder"
-        style={{
-          backgroundImage: imageUrl ? `url(${imageUrl})` : 'none',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundColor: '#e9ecef'
-        }}
+    <Link
+      to={projectLink}
+      className="flex flex-col bg-white rounded-lg overflow-hidden shadow-md transition-[transform,box-shadow] duration-200 cursor-pointer h-full no-underline text-inherit hover:-translate-y-1 hover:shadow-lg"
+    >
+      <div
+        className="h-[180px] w-full bg-cover bg-center bg-gray-200"
+        style={{ backgroundImage: imageUrl ? `url(${imageUrl})` : undefined }}
       />
-      <div className="card-body">
-   <LocaleString as="h3" className="card-title">
+      <div className="p-5 flex flex-col flex-grow">
+        <LocaleString as="h3" className="text-xl mt-0 mb-2.5 text-[var(--cs-primary)]">
           {projectSummaryData.label}
         </LocaleString>
-       <p className="card-text">
+        <p className="text-[0.95rem] text-gray-600 leading-[1.5] mb-5 flex-grow line-clamp-3">
           <LocaleString>
             {projectSummaryData.summary || { nl: ['Klik op dit project om mee te helpen.'] }}
           </LocaleString>
         </p>
-        
-        <div className="cs-progress-container">
-          <div className="progress-bar-labels">
+
+        <div className="mt-auto">
+          <div className="flex justify-between text-[0.85rem] mb-[5px]">
             {isLoading ? (
-              <span className="progress-percent">Laden...</span>
+              <span className="font-bold text-[var(--cs-primary)]">Laden...</span>
             ) : (
               <>
-                <span className="progress-percent">{percentage}%</span>
-                <span className="progress-status">voltooid</span>
+                <span className="font-bold text-[var(--cs-primary)]">{percentage}%</span>
+                <span className="text-gray-500">voltooid</span>
               </>
             )}
           </div>
-          <div className="progress-bar-bg">
-            <div 
-              className="progress-bar-fill" 
+          <div className="h-2 bg-gray-200 rounded overflow-hidden">
+            <div
+              className="h-full bg-[var(--cs-primary)] rounded"
               style={{ width: `${percentage}%`, transition: 'width 0.5s ease' }}
             />
           </div>

@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import './homepage.css';
 import { useProjectList } from '@/frontend/site/hooks/use-project-list';
 import { useTranslation } from 'react-i18next';
-import { Navbar } from '../../components/navbar/Navbar';
+import { CsPage } from '../../components/CsPage';
 import { ProjectCard } from '../../components/projectcard/ProjectCard';
 import { citizenScienceConfig } from '../../citizen-science-config';
 
@@ -25,32 +24,35 @@ export const Homepage: React.FC = () => {
   const latestFiveProjects = projects.slice(-5).reverse();
 
   return (
-    <div className="cs-bootstrap-wrapper">
-
-      <Navbar />
-
+    <CsPage>
       <div className="cs-main-wrapper">
 
         <header
-          className="cs-intro-section"
-          style={{ '--hero-bg': `url(${citizenScienceConfig.heroBgUrl})` } as React.CSSProperties}
+          className="bg-[var(--cs-primary)] bg-[length:auto_100%] bg-right-center bg-no-repeat py-20 text-left text-white relative mt-0"
+          style={{ backgroundImage: `var(--hero-bg, url(${citizenScienceConfig.heroBgUrl}))` } as React.CSSProperties}
         >
           <div className="cs-container">
-            <h1 dangerouslySetInnerHTML={{ __html: t('hero_title') }} />
-            <p className="cs-lead" dangerouslySetInnerHTML={{ __html: t('hero_lead') }} />
-            <div className="cs-buttons-container">
-              <button className="btn-cs-primary">{t('btn_active')}</button>
-              <button className="btn-cs-secondary">{t('btn_read_more')}</button>
+            <h1 className="text-[38px] font-light leading-tight mb-5 text-white mt-0" dangerouslySetInnerHTML={{ __html: t('hero_title') }} />
+            <p className="text-[20px] text-white/90 max-w-[650px] mb-8 leading-[1.5]" dangerouslySetInnerHTML={{ __html: t('hero_lead') }} />
+            <div className="flex gap-4 items-center">
+              <button className="bg-[var(--cs-secondary)] text-white border-none px-6 py-2.5 rounded-full font-medium cursor-pointer text-base no-underline">
+                {t('btn_active')}
+              </button>
+              <button className="bg-transparent text-white border border-white/60 px-6 py-2.5 rounded-full font-medium cursor-pointer text-base no-underline">
+                {t('btn_read_more')}
+              </button>
             </div>
           </div>
-          <span className="cs-hero-credit">{t('hero_bg_credit', citizenScienceConfig.heroBgCredit)}</span>
+          <span className="absolute bottom-4 right-4 opacity-50 text-xs italic text-white">
+            {t('hero_bg_credit', citizenScienceConfig.heroBgCredit)}
+          </span>
         </header>
 
-        <main className="cs-main-content">
+        <main className="py-10">
           <div className="cs-container">
-            {isLoadingList && <p style={{ textAlign: 'center', padding: '20px' }}>{t('loading_projects')}</p>}
+            {isLoadingList && <p className="text-center py-5">{t('loading_projects')}</p>}
             {isClient && !isLoadingList && projects.length === 0 && (
-              <p style={{ textAlign: 'center', padding: '20px' }}>{t('no_projects')}</p>
+              <p className="text-center py-5">{t('no_projects')}</p>
             )}
             <div className="cs-projects-grid">
               {latestFiveProjects.map((project: any) => (
@@ -60,13 +62,13 @@ export const Homepage: React.FC = () => {
           </div>
         </main>
 
-        <footer className="cs-footer">
+        <footer className="text-center py-8 text-gray-500 text-sm border-t border-gray-200 bg-white mt-16">
           <div className="cs-container">
             <p>{t('footer_text')}</p>
           </div>
         </footer>
 
       </div>
-    </div>
+    </CsPage>
   );
 };

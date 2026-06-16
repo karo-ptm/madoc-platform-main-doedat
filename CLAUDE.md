@@ -62,7 +62,12 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 Ignore TS-fouten nodemodules is not installed in this project
 
-Keep in mind that the structure en code we provide is in a open source context
+Keep in mind that the structure en code we provide is in a open source context 
+
+## Rules for my fork: Surgical Changes
+- **Touch only what you must:** Wijzig alleen de specifieke bestanden die direct nodig zijn voor jouw aftakking. Laat upstream code intact.
+- **Geen upstream refactoring:** Ruim geen oude code, comments of 'dead code' op in originele upstream bestanden.
+- **Isoleren van features:** Probeer nieuwe features in een aparte map (bijv. `/my-fork-additions`) te bouwen in plaats van bestaande bestanden te overschrijven.
 
 ---
 

@@ -7,11 +7,8 @@ import { useRouteContext } from '@/frontend/site/hooks/use-route-context';
 import { useApi } from '@/frontend/shared/hooks/use-api';
 import { apiHooks } from '@/frontend/shared/hooks/use-api-query';
 import { LocaleString } from '@/frontend/shared/components/LocaleString';
-import { Navbar } from '../../components/navbar/Navbar';
+import { CsPage } from '../../components/CsPage';
 import { citizenScienceConfig } from '../../citizen-science-config';
-import './project-detail.css';
-
-
 
 export const ProjectDetail: React.FC = () => {
   const { t } = useTranslation('citizen-science');
@@ -65,14 +62,13 @@ export const ProjectDetail: React.FC = () => {
 
   if (!project) {
     return (
-      <div className="cs-bootstrap-wrapper">
-        <Navbar />
-        <div className="cs-main-wrapper cs-page-content">
-          <div className="cs-container pdp-loading">
+      <CsPage>
+        <div className="cs-main-wrapper pt-10 pb-16">
+          <div className="cs-container py-16 text-center text-gray-500">
             <p>{t('pdp_loading')}</p>
           </div>
         </div>
-      </div>
+      </CsPage>
     );
   }
 
@@ -85,27 +81,25 @@ export const ProjectDetail: React.FC = () => {
   const manifests = notStartedCollection?.collection?.items || [];
 
   return (
-    <div className="cs-bootstrap-wrapper">
-      <Navbar />
-
+    <CsPage>
       <div className="cs-main-wrapper">
-        <div className="cs-container pdp-top-section">
+        <div className="cs-container pt-20 pb-12">
 
-          <div className="pdp-hero-layout">
+          <div className="grid [grid-template-columns:45%_55%] min-h-[340px] rounded-[10px] overflow-hidden shadow-[0_4px_16px_rgba(0,0,0,0.1)] mt-10 mb-10 max-[700px]:grid-cols-1 max-[700px]:min-h-0">
 
             <div
-              className="pdp-image-col"
+              className="relative bg-[#c8dfe2] bg-cover bg-center bg-no-repeat min-h-[280px] max-[700px]:min-h-[200px]"
               style={imageUrl ? { backgroundImage: `url(${imageUrl})` } : undefined}
             >
-              <div className="pdp-progress-overlay">
-                <div className="pdp-progress-endpoints">
+              <div className="absolute bottom-0 left-0 right-0 bg-[linear-gradient(transparent,rgba(0,0,0,0.72))] px-4 pb-[14px] pt-7 text-white">
+                <div className="flex justify-between items-baseline text-[0.8rem] mb-[6px] opacity-90">
                   <span>{t('pdp_not_started')}</span>
-                  <span className="pdp-progress-percent">{percentage}%</span>
+                  <span className="text-base font-bold">{percentage}%</span>
                   <span>{t('pdp_completed')}</span>
                 </div>
-                <div className="pdp-progress-bar-bg">
+                <div className="h-[6px] bg-white/30 rounded-[3px] overflow-hidden">
                   <div
-                    className="pdp-progress-bar-fill"
+                    className="h-full bg-white rounded-[3px] transition-[width] duration-[0.6s] ease-in-out"
                     style={{ width: `${percentage}%` }}
                     role="progressbar"
                     aria-valuenow={percentage}
@@ -113,26 +107,31 @@ export const ProjectDetail: React.FC = () => {
                     aria-valuemax={100}
                   />
                 </div>
-                <p className="pdp-progress-count">{(t('pdp_progress_count') as string || '').replace('{{done}}', String(completed)).replace('{{total}}', String(total))}</p>
+                <p className="mt-[5px] text-[0.75rem] opacity-80 text-right mb-0">
+                  {(t('pdp_progress_count') as string || '').replace('{{done}}', String(completed)).replace('{{total}}', String(total))}
+                </p>
               </div>
             </div>
 
-            <div className="pdp-content-col">
-              <LocaleString as="h1" className="pdp-title">
+            <div className="bg-white py-9 px-8 flex flex-col justify-center max-[700px]:py-6 max-[700px]:px-5">
+              <LocaleString as="h1" className="text-[1.8rem] font-bold text-[var(--cs-primary)] mt-0 mb-[14px] leading-[1.25] max-[700px]:text-[1.4rem]">
                 {project.label}
               </LocaleString>
-              <LocaleString as="p" className="pdp-description">
+              <LocaleString as="p" className="text-base leading-relaxed text-gray-600 mb-7 flex-grow">
                 {project.summary}
               </LocaleString>
-              <div className="pdp-actions">
+              <div className="flex flex-wrap gap-3">
                 <button
-                  className="pdp-btn-primary"
+                  className="inline-block py-[11px] px-[26px] bg-[var(--cs-primary)] text-white text-[0.95rem] font-semibold border-none rounded cursor-pointer no-underline transition-[background-color,transform] duration-200 hover:bg-[var(--cs-dark)] hover:-translate-y-[1px] disabled:opacity-65 disabled:cursor-not-allowed"
                   onClick={() => startRandom()}
                   disabled={isStarting}
                 >
                   {isStarting ? t('pdp_starting') : t('pdp_btn_start')}
                 </button>
-                <a className="pdp-btn-secondary" href="/help">
+                <a
+                  className="inline-block py-[11px] px-[26px] bg-transparent text-[var(--cs-primary)] text-[0.95rem] font-semibold border-2 border-[var(--cs-primary)] rounded cursor-pointer no-underline transition-[background-color,color,transform] duration-200 hover:bg-[var(--cs-primary)] hover:text-white hover:-translate-y-[1px]"
+                  href="/help"
+                >
                   {t('pdp_btn_guide')}
                 </a>
               </div>
@@ -141,24 +140,20 @@ export const ProjectDetail: React.FC = () => {
           </div>
 
           {manifests.length > 0 && (
-            <section className="pdp-manifests-section">
-              <h2 className="pdp-section-title">{t('pdp_manifests_title')}</h2>
-              <div className="pdp-manifests-grid">
+            <section className="mb-4">
+              <h2 className="text-[1.2rem] font-semibold text-[var(--cs-primary)] mt-0 mb-5">{t('pdp_manifests_title')}</h2>
+              <div className="grid [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))] gap-[14px] max-[700px]:[grid-template-columns:repeat(auto-fill,minmax(120px,1fr))]">
                 {manifests.map((manifest: any) => (
                   <button
                     key={manifest.id}
                     onClick={() => navigateToFirstCanvas(manifest.id)}
-                    className="pdp-manifest-card"
+                    className="flex flex-col bg-white rounded overflow-hidden shadow-[0_2px_6px_rgba(0,0,0,0.07)] no-underline text-inherit transition-[transform,box-shadow] duration-200 border-none p-0 cursor-pointer text-left w-full hover:-translate-y-[3px] hover:shadow-[0_6px_14px_rgba(0,0,0,0.12)]"
                   >
                     <div
-                      className="pdp-manifest-thumb"
-                      style={
-                        manifest.thumbnail
-                          ? { backgroundImage: `url(${manifest.thumbnail})` }
-                          : undefined
-                      }
+                      className="h-[100px] bg-[#dde8ea] bg-cover bg-center bg-no-repeat"
+                      style={manifest.thumbnail ? { backgroundImage: `url(${manifest.thumbnail})` } : undefined}
                     />
-                    <LocaleString className="pdp-manifest-label">
+                    <LocaleString className="py-[7px] px-[9px] text-[0.78rem] text-[#343a40] leading-[1.35] m-0 line-clamp-2">
                       {manifest.label || 'Naamloos'}
                     </LocaleString>
                   </button>
@@ -169,6 +164,6 @@ export const ProjectDetail: React.FC = () => {
 
         </div>
       </div>
-    </div>
+    </CsPage>
   );
 };

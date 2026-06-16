@@ -6,12 +6,12 @@ import { useData } from '@/frontend/shared/hooks/use-data';
 import { useApi } from '@/frontend/shared/hooks/use-api';
 import { ManifestLoader } from '@/frontend/site/pages/loaders/manifest-loader';
 import { useProject } from '@/frontend/site/hooks/use-project';
-import { useRouteContext } from '@/frontend/site/hooks/use-route-context';
 import { Navbar } from '../../components/navbar/Navbar';
 import { useCitizenScienceNavigation } from '../../hooks/use-citizen-science-navigation';
 import { FloatingEditor } from './FloatingEditor';
 import { citizenScienceConfig } from '../../citizen-science-config';
-import './task.css';
+
+const navBtnBase = 'bg-white text-[var(--cs-primary)] border-2 border-[var(--cs-primary)] px-[22px] py-[9px] rounded text-[0.9rem] font-semibold cursor-pointer transition-[background,color] duration-[0.15s] hover:bg-[var(--cs-primary)] hover:text-white disabled:border-gray-300 disabled:text-gray-400 disabled:cursor-not-allowed';
 
 export const Task: React.FC = () => {
   const { t } = useTranslation('citizen-science');
@@ -51,15 +51,15 @@ export const Task: React.FC = () => {
 
   const headerSlot = (
     <>
-      <nav className="ddt-breadcrumb" aria-label="Breadcrumb">
-        <Link to="/">{t('nav_projects', 'Projecten')}</Link>
-        <span className="ddt-breadcrumb-sep"> › </span>
+      <nav className="text-[0.875rem] text-gray-500 mb-3" aria-label="Breadcrumb">
+        <Link to="/" className="text-[var(--cs-primary)] no-underline hover:underline">{t('nav_projects', 'Projecten')}</Link>
+        <span className="mx-1 text-[#adb5bd]"> › </span>
         {projectSlug && (
           <>
-            <Link to={`/projects/${projectSlug}`}>
+            <Link to={`/projects/${projectSlug}`} className="text-[var(--cs-primary)] no-underline hover:underline">
               <LocaleString>{project?.label || { en: ['...'] }}</LocaleString>
             </Link>
-            <span className="ddt-breadcrumb-sep"> › </span>
+            <span className="mx-1 text-[#adb5bd]"> › </span>
           </>
         )}
         <span>
@@ -67,14 +67,14 @@ export const Task: React.FC = () => {
         </span>
       </nav>
 
-      <header className="ddt-task-header">
-        <h1 className="ddt-task-title">
+      <header className="mb-3">
+        <h1 className="text-[1.4rem] font-bold text-gray-900 m-0 mb-[2px] max-[768px]:text-[1.2rem]">
           <LocaleString>{manifest ? manifest.label : { en: ['...'] }}</LocaleString>
         </h1>
       </header>
 
       {allWorkDone && (
-        <div className="ddt-task-alldone">
+        <div className="bg-[#d4edda] text-[#155724] border border-[#c3e6cb] rounded px-4 py-3 mb-[14px] text-[0.95rem]">
           {t('task_all_done')}
         </div>
       )}
@@ -82,22 +82,20 @@ export const Task: React.FC = () => {
   );
 
   const footerSlot = (
-    <footer className="ddt-task-nav">
+    <footer className="flex justify-between items-center py-[14px] border-t border-gray-300 max-[768px]:flex-col max-[768px]:gap-[10px]">
       <button
-        className="ddt-nav-btn ddt-nav-btn--prev"
+        className={navBtnBase}
         onClick={() => prevUrl && navigate(prevUrl)}
         disabled={!prevUrl}
       >
         ← {t('task_previous')}
       </button>
       <button
-        className="ddt-nav-btn ddt-nav-btn--next"
+        className={`${navBtnBase} ml-auto max-[768px]:ml-0 max-[768px]:w-full max-[768px]:text-center`}
         onClick={handleNext}
         disabled={isNavigatingNext}
       >
-        {isNavigatingNext
-          ? '…'
-          : `${t('task_next')} →`}
+        {isNavigatingNext ? '…' : `${t('task_next')} →`}
       </button>
     </footer>
   );
