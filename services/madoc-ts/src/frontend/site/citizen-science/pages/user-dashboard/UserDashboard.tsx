@@ -182,10 +182,7 @@ export const UserDashboard: React.FC = () => {
   const tasks: CrowdsourcingTask[] = tasksData?.tasks ?? [];
 
   console.log('[UserDashboard] raw tasks count:', tasks.length);
-  console.log('[UserDashboard] task statuses:', tasks.map(t => ({ id: t.id, name: t.name, status: t.status })));
-  console.log('[UserDashboard] saved tasks detail:', tasks
-    .filter(t => t.status === 0 || t.status === 1)
-    .map(t => ({ id: t.id, name: t.name, status: t.status, subject: t.subject, subject_parent: t.subject_parent, root_task: t.root_task })));
+  console.log('[UserDashboard] task statuses:', tasks.map(t => ({ id: t.id, name: t.name, status: t.status, root_task: t.root_task })));
   console.log('[UserDashboard] siteTotalData:', siteTotalData?.pagination);
 
   const seen = new Set<string>();
@@ -196,29 +193,43 @@ export const UserDashboard: React.FC = () => {
     return true;
   });
   const s = (t: CrowdsourcingTask) => t.status as number;
-  const savedTasks = uniqueTasks.filter(t => {
-    if (t.status !== 0 && t.status !== 1) return false;
-    // Verberg manifest-taken alleen als er een bijbehorende canvas-taak bestaat voor hetzelfde manifest
+  // status 0 = enkel automatisch geclaimd bij het openen van een manifest/canvas, nog geen inhoud opgeslagen
+  // status -1 = rejected/abandoned, daar werken we niet mee
+  const realTasks = uniqueTasks.filter(t => t.status !== 0 && t.status !== -1);
+  // Eenzelfde bijdrage kan zowel als manifest-taak als canvas-taak voorkomen (verschillende claim-granulariteit).
+  // Canvas-niveau heeft voorrang; verberg de manifest-taak als er een "echte" canvas-taak voor dat manifest bestaat.
+  const visibleTasks = realTasks.filter(t => {
     const parsed = t.subject ? parseUrn(t.subject) : null;
     if (parsed?.type === 'manifest' && !t.subject_parent) {
-      return !uniqueTasks.some(other => other.subject_parent === t.subject);
+      return !realTasks.some(other => other.subject_parent === t.subject);
     }
     return true;
   });
-  const doneTasks = uniqueTasks.filter(t => {
-    if (s(t) !== 2 && s(t) !== 3 && s(t) !== 5) return false;
-    const parsed = t.subject ? parseUrn(t.subject) : null;
-    if (parsed?.type === 'manifest' && !t.subject_parent) {
-      return !uniqueTasks.some(other => other.subject_parent === t.subject);
-    }
-    if (parsed?.type === 'canvas' && t.subject_parent) {
-      return !uniqueTasks.some(other => other.subject === t.subject_parent && !other.subject_parent);
-    }
-    return true;
-  });
+  console.log('[UserDashboard] excluded status 0 tasks (auto-claim, geen inhoud):', uniqueTasks.filter(t => t.status === 0).map(t => ({
+    id: t.id, name: t.name, root_task: t.root_task,
+  })));
+  console.log('[UserDashboard] excluded status -1 tasks (rejected/abandoned):', uniqueTasks.filter(t => t.status === -1).map(t => ({
+    id: t.id, name: t.name, root_task: t.root_task,
+  })));
+  console.log('[UserDashboard] duplicate manifest-level taken verborgen (canvas-taak bestaat al):',
+    realTasks.filter(t => !visibleTasks.includes(t)).map(t => ({ id: t.id, name: t.name, subject: t.subject })));
+  console.log('[UserDashboard] visibleTasks (gededupliceerd, status 1/2/3/5):', visibleTasks.length, visibleTasks.map(t => ({
+    id: t.id, name: t.name, status: t.status, root_task: t.root_task, subject: t.subject, subject_parent: t.subject_parent,
+  })));
+
+  const savedTasks = visibleTasks.filter(t => s(t) === 1);
+  const doneTasks = visibleTasks.filter(t => s(t) === 2 || s(t) === 3 || s(t) === 5);
   const doneCount = doneTasks.length;
   const userDoneCount = uniqueTasks.filter(t => s(t) === 3).length;
-  const projectCount = new Set(uniqueTasks.filter(t => t.root_task).map(t => String(t.root_task))).size;
+  const contributedTasks = visibleTasks;
+  const projectRootTaskIds = contributedTasks.filter(t => t.root_task).map(t => String(t.root_task));
+  const projectCount = new Set(projectRootTaskIds).size;
+  console.log('[UserDashboard] savedTasks (status === 1):', savedTasks.length, savedTasks.map(t => ({ id: t.id, name: t.name, root_task: t.root_task })));
+  console.log('[UserDashboard] doneTasks (status 2/3/5):', doneTasks.length, doneTasks.map(t => ({ id: t.id, name: t.name, status: t.status, root_task: t.root_task })));
+  console.log('[UserDashboard] projectCount root_task ids:', projectRootTaskIds, '-> distinct:', projectCount);
+  console.log('[UserDashboard] projectMap (root_task -> slug):', projectMap);
+  console.log('[UserDashboard] projectRootTaskIds NOT found in projectMap (mogelijk verwijderd project):',
+    projectRootTaskIds.filter(id => !projectMap[id]));
   const siteTotal = siteTotalData?.pagination?.totalResults ?? 0;
   const percentage = siteTotal > 0 ? ((userDoneCount / siteTotal) * 100).toFixed(2) : null;
   const isLoading = tasksStatus === 'loading';
@@ -278,7 +289,7 @@ export const UserDashboard: React.FC = () => {
 
               <div className="flex flex-wrap gap-4 justify-around">
                 <div className="flex flex-col items-center min-w-[60px]">
-                  <span className="text-[1.8rem] font-bold text-[var(--cs-primary)] leading-none mb-1">{tasks.length}</span>
+                  <span className="text-[1.8rem] font-bold text-[var(--cs-primary)] leading-none mb-1">{contributedTasks.length}</span>
                   <span className="text-[0.78rem] text-gray-500 text-center">{t('my_tasks_total')}</span>
                 </div>
                 <div className="flex flex-col items-center min-w-[60px]">

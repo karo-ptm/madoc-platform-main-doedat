@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { queryCache } from 'react-query';
 import { useTranslation } from 'react-i18next';
 import { DynamicVaultContext } from '@/frontend/shared/capture-models/new/DynamicVaultContext';
 import { RevisionProviderWithFeatures } from '@/frontend/shared/capture-models/new/components/RevisionProviderWithFeatures';
 import { EditorSlots } from '@/frontend/shared/capture-models/new/components/EditorSlots';
 import { EditorContentViewer } from '@/frontend/shared/capture-models/new/EditorContent';
 import { SubmitButtons } from './SubmitButtons';
+import { CsBreadcrumbs, CsDebugLogger, CsInlineEntity, CsInlineProperties } from './CsEditorSlots';
 import { usePreparedManifestModel } from '@/frontend/site/hooks/use-prepared-manifest-model';
 import { useLoadedCaptureModel } from '@/frontend/shared/hooks/use-loaded-capture-model';
 import { useManifestUserTasks } from '@/frontend/site/hooks/use-manifest-user-tasks';
@@ -30,11 +32,18 @@ export function FloatingEditor({ onAfterSave, headerSlot, footerSlot, iiifManife
   const { data: projectModel } = usePreparedManifestModel();
   const modelId = projectModel?.model?.id;
   const [{ captureModel }, , modelRefetch] = useLoadedCaptureModel(modelId, undefined, undefined);
-  const { updateClaim, canContribute, preventFurtherSubmission } = useManifestUserTasks();
+  const { updateClaim, canContribute, preventFurtherSubmission, userTasks } = useManifestUserTasks();
   const { isPreparing } = useProjectStatus();
   const { t } = useTranslation();
   const { t: td } = useTranslation('citizen-science');
   const [invalidateKey, invalidate] = useReducer((i: number) => i + 1, 0);
+  const hasSaved = useRef(false);
+  const claimIdRef = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    const id = userTasks?.[0]?.id;
+    if (id) claimIdRef.current = id;
+  }, [userTasks]);
 
   const structure = useManifestStructure(manifestId);
   const canvases = structure.data?.items ?? [];
@@ -70,8 +79,24 @@ export function FloatingEditor({ onAfterSave, headerSlot, footerSlot, iiifManife
     return `https://projectmirador.org/embed/?iiif-content=${encodeURIComponent(manifestUrl)}`;
   }, [iiifManifestUrl, manifestId, slug]);
 
+  useEffect(() => {
+    return () => {
+      const claimId = claimIdRef.current;
+      if (!hasSaved.current && claimId) {
+        api.updateTask(claimId, { status: -1, status_text: 'abandoned' } as any)
+          .then(() => {
+            queryCache.invalidateQueries('getSiteCollection');
+            queryCache.invalidateQueries('crowdsourcing-active-tasks');
+          })
+          .catch((err: any) => console.error('[CS] Abandon mislukt', err));
+      }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleAfterSave = useCallback(
     async (ctx: any) => {
+      hasSaved.current = true;
       if (!isPreparing) await updateClaim(ctx);
       if (modelRefetch) await modelRefetch();
       invalidate();
@@ -116,7 +141,7 @@ export function FloatingEditor({ onAfterSave, headerSlot, footerSlot, iiifManife
             saveOnNavigate: true,
             disableSaveForLater: true,
           },
-          components: { SubmitButton: SubmitButtons },
+          components: { SubmitButton: SubmitButtons, Breadcrumbs: CsBreadcrumbs, InlineEntity: CsInlineEntity, InlineProperties: CsInlineProperties },
         }}
       >
         {/* Main container — top/height set by JS to account for navbar */}
@@ -200,7 +225,7 @@ export function FloatingEditor({ onAfterSave, headerSlot, footerSlot, iiifManife
                   className="block w-full px-3 py-[7px] bg-white text-[var(--cs-primary)] border border-[var(--cs-primary)] rounded text-[0.85rem] cursor-pointer text-center transition-colors duration-150 hover:bg-[var(--cs-primary)] hover:text-white"
                   onClick={() => setViewerVisible(true)}
                 >
-                  Toon afbeelding
+                  {td('viewer_show_image')}
                 </button>
               </div>
             )}
@@ -230,6 +255,7 @@ export function FloatingEditor({ onAfterSave, headerSlot, footerSlot, iiifManife
               <>
                 {/* [&_*]:text-[0.9rem] downsizes all Madoc form field labels to match original ddt-editor-fields * rule */}
                 <div className="flex-1 px-5 py-5 pb-2 [&_*]:text-[0.9rem]">
+                  <CsDebugLogger />
                   <EditorSlots.TopLevelEditor />
                 </div>
                 <div className="px-5 py-3 border-t border-gray-300 bg-gray-50">

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from 'react-query';
 import { useTranslation } from 'react-i18next';
@@ -38,6 +38,12 @@ export const ProjectDetail: React.FC = () => {
     { forceFetchOnMount: true, enabled: !!project }
   );
 
+  useEffect(() => {
+    console.log('[CS-DEBUG] notStartedCollection', notStartedCollection);
+    console.log('[CS-DEBUG] collection.subjects', (notStartedCollection as any)?.collection?.subjects);
+    console.log('[CS-DEBUG] collection.items', notStartedCollection?.collection?.items);
+  }, [notStartedCollection]);
+
   const navigateToFirstCanvas = async (manifestId: number) => {
     navigate(`/${slug}/${project!.slug}/manifests/${manifestId}/annotate`);
   };
@@ -72,7 +78,7 @@ export const ProjectDetail: React.FC = () => {
   const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
 
   const imageUrl = project.placeholderImage || null;
-  const manifests = notStartedCollection?.collection?.items || [];
+  const manifests = notStartedCollection?.collection?.items ?? [];
 
   return (
     <CsPage>

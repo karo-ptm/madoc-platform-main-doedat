@@ -52,11 +52,11 @@ export const Task: React.FC = () => {
   const headerSlot = (
     <>
       <nav className="text-[0.875rem] text-gray-500 mb-3" aria-label="Breadcrumb">
-        <Link to="/" className="text-[var(--cs-primary)] no-underline hover:underline">{t('nav_projects', 'Projecten')}</Link>
+        <Link to={`/${slug}`} className="text-[var(--cs-primary)] no-underline hover:underline">{t('nav_projects', 'Projecten')}</Link>
         <span className="mx-1 text-[#adb5bd]"> › </span>
         {projectSlug && (
           <>
-            <Link to={`/projects/${projectSlug}`} className="text-[var(--cs-primary)] no-underline hover:underline">
+            <Link to={`/${slug}/${projectSlug}`} className="text-[var(--cs-primary)] no-underline hover:underline">
               <LocaleString>{project?.label || { en: ['...'] }}</LocaleString>
             </Link>
             <span className="mx-1 text-[#adb5bd]"> › </span>

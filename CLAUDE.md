@@ -69,7 +69,10 @@ Keep in mind that the structure en code we provide is in a open source context
 - **Geen upstream refactoring:** Ruim geen oude code, comments of 'dead code' op in originele upstream bestanden.
 - **Isoleren van features:** Probeer nieuwe features in een aparte map (bijv. `/my-fork-additions`) te bouwen in plaats van bestaande bestanden te overschrijven.
 
----
+
+# Claude Code Richtlijnen
+- Start alleen een subagent als een taak strikt parallelle verwerking of diepgaand onderzoek in meerdere mappen vereist.
+- Voer routinematige code-aanpassingen, tests en bestandswijzigingen rechtstreeks uit in de hoofdsessie.
 
 
 

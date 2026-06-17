@@ -5,6 +5,7 @@ import { RevisionProviderWithFeatures } from '@/frontend/shared/capture-models/n
 import { EditorSlots } from '@/frontend/shared/capture-models/new/components/EditorSlots';
 import { EditorContentViewer } from '@/frontend/shared/capture-models/new/EditorContent';
 import { SubmitButtons } from './SubmitButtons';
+import { CsBreadcrumbs, CsInlineEntity, CsInlineProperties } from './CsEditorSlots';
 import { usePreparedCanvasModel } from '@/frontend/site/hooks/use-prepared-canvas-model';
 import { useLoadedCaptureModel } from '@/frontend/shared/hooks/use-loaded-capture-model';
 import { useCanvasUserTasks } from '@/frontend/site/hooks/use-canvas-user-tasks';
@@ -26,6 +27,7 @@ export function TranscriptionEditor({ onAfterSave }: TranscriptionEditorProps) {
   const { updateClaim, canContribute, preventFurtherSubmission } = useCanvasUserTasks();
   const { isPreparing } = useProjectStatus();
   const { t } = useTranslation();
+  const { t: td } = useTranslation('citizen-science');
   const [invalidateKey, invalidate] = useReducer((i: number) => i + 1, 0);
   const [viewerVisible, setViewerVisible] = useState(true);
   const [viewerFullscreen, setViewerFullscreen] = useState(false);
@@ -57,7 +59,7 @@ export function TranscriptionEditor({ onAfterSave }: TranscriptionEditorProps) {
             saveOnNavigate: true,
             disableSaveForLater: true,
           },
-          components: { SubmitButton: SubmitButtons },
+          components: { SubmitButton: SubmitButtons, Breadcrumbs: CsBreadcrumbs, InlineEntity: CsInlineEntity, InlineProperties: CsInlineProperties },
         }}
       >
         <div className={`ddt-editor-layout${viewerVisible ? '' : ' ddt-editor-layout--viewer-hidden'}`}>
@@ -67,17 +69,17 @@ export function TranscriptionEditor({ onAfterSave }: TranscriptionEditorProps) {
               <div className="ddt-viewer-controls">
                 <button
                   className="ddt-viewer-btn"
-                  title={viewerFullscreen ? 'Kleinere weergave' : 'Vergroot afbeelding'}
+                  title={viewerFullscreen ? td('viewer_exit_fullscreen') : td('viewer_fullscreen')}
                   onClick={() => setViewerFullscreen(v => !v)}
                 >
-                  {viewerFullscreen ? 'Verklein' : 'Vergroot'}
+                  {viewerFullscreen ? td('viewer_exit_fullscreen') : td('viewer_fullscreen')}
                 </button>
                 <button
                   className="ddt-viewer-btn"
-                  title="Verberg afbeelding"
+                  title={td('viewer_hide')}
                   onClick={() => { setViewerVisible(false); setViewerFullscreen(false); }}
                 >
-                  Verberg
+                  {td('viewer_hide')}
                 </button>
               </div>
               <EditorContentViewer canvasId={canvasId} height={viewerHeight} />
@@ -87,7 +89,7 @@ export function TranscriptionEditor({ onAfterSave }: TranscriptionEditorProps) {
           <div className="ddt-editor-form-panel">
             {!viewerVisible && (
               <button className="ddt-show-viewer-btn" onClick={() => setViewerVisible(true)}>
-                Toon afbeelding
+                {td('viewer_show_image')}
               </button>
             )}
 
