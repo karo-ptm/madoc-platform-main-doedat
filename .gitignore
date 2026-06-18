@@ -2,6 +2,7 @@
 .run
 theme.zip
 node_modules
+.pnpm-store
 var/*
 key.pub
 .terraform

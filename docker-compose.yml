@@ -20,6 +20,7 @@ services:
       - storage-api
       - okra
       - citizen-science-api
+      - citizen-science-frontend
     links:
       - tasks-api
       - model-api
@@ -28,6 +29,7 @@ services:
       - storage-api
       - okra
       - citizen-science-api
+      - citizen-science-frontend
 
   madoc-ts-vite:
     build:
@@ -189,7 +191,7 @@ services:
 
   citizen-science-api:
     build:
-      context: services/citizen-science-api
+      context: services/citizen-science/api
       dockerfile: Dockerfile
     environment:
       - MIGRATE=true
@@ -205,6 +207,11 @@ services:
       - ./var/jwt:/app/service-jwt-responses
     links:
       - shared-postgres
+
+  citizen-science-frontend:
+    build:
+      context: services/citizen-science/frontend
+      dockerfile: Dockerfile
 
   storage-api:
     tty: true

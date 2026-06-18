@@ -1,8 +1,8 @@
-# Eigen backend + databank voor citizen-science (services/citizen-science-api)
+# Eigen backend + databank voor citizen-science (services/citizen-science/api)
 
 Documentatie van de architectuurbeslissing en het werk om citizen-science features een eigen
 backend/databank te geven, los van Madoc. Bedoeld zodat dit niet opnieuw uitgezocht moet worden.
-Zie ook `services/citizen-science-api/README.md` voor service-specifieke details (endpoints, env
+Zie ook `services/citizen-science/api/README.md` voor service-specifieke details (endpoints, env
 vars, lokaal draaien).
 
 ## Vraag die hieraan voorafging
@@ -18,7 +18,7 @@ verhuist.
 (`use-api`, `use-site`, `use-project`, `use-route-context`, `manifest-loader`) — dat elders
 herbouwen is een grote, risicovolle herwerking zonder voordeel.
 
-**Backend + databank komen in een volledig nieuwe top-level service**: `services/citizen-science-api/`,
+**Backend + databank komen in een volledig nieuwe top-level service**: `services/citizen-science/api/`,
 gebouwd naar het precedent van `services/config-service` (eigen Hono-server, eigen
 Postgres-rol/schema, eigen gateway-locatie). Reden: een nieuwe backend-route **binnen** madoc-ts
 vereist altijd een edit aan `services/madoc-ts/src/router.ts` (geen auto-discovery) — dat raakt
@@ -52,7 +52,7 @@ heeft (de `taskUrl` is een vrije link-string, geen op te zoeken Madoc-id) — du
 Madoc-verrijking nodig, puur CS-eigen data.
 
 - **Datamodel**: `forum_topics` + `forum_replies` in de `citizen_science`-schema, per site
-  gescheiden via `site_id` (zie `services/citizen-science-api/src/db.ts`).
+  gescheiden via `site_id` (zie `services/citizen-science/api/src/db.ts`).
 - **Auteurschap**: nooit een door de client opgegeven naam vertrouwen. De browser stuurt zijn
   bestaande Madoc-sessie-JWT (cookie `madoc/{slug}`, zelfde mechanisme als
   `gateway/api.browser.ts`) mee naar de CS-API; die decodeert de payload
@@ -76,6 +76,22 @@ server-side rendering via de gateway in deze testomgeving — ook routes die nie
 aangeraakt. Dit is dus een **pre-existing omgevingsprobleem** (waarschijnlijk een verouderde/niet
 herbouwde SSR-bundel), geen regressie door de forum-wijzigingen. Nog te onderzoeken/bevestigen door
 zelf in te loggen en de pagina te bezoeken, of de SSR-build apart te debuggen.
+
+## Structurele consolidatie (2026-06-18)
+
+`services/citizen-science-api/` is verhuisd naar `services/citizen-science/api/` — één
+overkoepelende map voor alles wat bij citizen-science hoort. De docker-servicenaam
+(`citizen-science-api`), gateway-route en JWT-identiteit blijven ongewijzigd (enkel het
+mappad in `docker-compose.yml`'s `build.context` is aangepast), dus dit raakt geen logica.
+
+Een **kopie** (niet verplaatsing) van de frontend komt in `services/citizen-science/frontend/`
+— het origineel hier in madoc-ts blijft bestaan en functioneel. Die kopie krijgt een eigen,
+kleine API-client, een eigen router, en (voor de taak/annotatie-pagina's) een eigen
+OpenSeadragon-viewer + formulier i.p.v. Madoc's generieke capture-model-editor. Cruciaal
+hierbij: Madoc's auth-cookie is `Path=/s/{slug}`-gescoped, dus de kopie moet via een nieuwe
+gateway-route onder datzelfde pad bediend worden, anders werkt inloggen niet. Volledig
+ontwerp (incl. beveiligingsanalyse) staat in
+`C:\Users\karolien\.claude\plans\services-we-hebben-nu-functional-fog.md`.
 
 ## Status
 
