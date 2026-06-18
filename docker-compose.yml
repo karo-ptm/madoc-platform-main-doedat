@@ -19,6 +19,7 @@ services:
       - config-service
       - storage-api
       - okra
+      - citizen-science-api
     links:
       - tasks-api
       - model-api
@@ -26,6 +27,7 @@ services:
       - config-service
       - storage-api
       - okra
+      - citizen-science-api
 
   madoc-ts-vite:
     build:
@@ -155,6 +157,9 @@ services:
       - POSTGRES_SEARCH_API_USER=${POSTGRES_SEARCH_API_USER}
       - POSTGRES_SEARCH_API_SCHEMA=${POSTGRES_SEARCH_API_SCHEMA}
       - POSTGRES_SEARCH_API_PASSWORD=${POSTGRES_SEARCH_API_PASSWORD}
+      - POSTGRES_CITIZEN_SCIENCE_USER=${POSTGRES_CITIZEN_SCIENCE_USER}
+      - POSTGRES_CITIZEN_SCIENCE_SCHEMA=${POSTGRES_CITIZEN_SCIENCE_SCHEMA}
+      - POSTGRES_CITIZEN_SCIENCE_PASSWORD=${POSTGRES_CITIZEN_SCIENCE_PASSWORD}
 
     ports:
       - "${PORTS_SHARED_POSTGRES:-5400}:5432"
@@ -181,6 +186,25 @@ services:
     volumes:
       - ./configuration/schemas:/app/configurator/schemas
       - ./configuration/defaults:/app/configurator/default_config
+
+  citizen-science-api:
+    build:
+      context: services/citizen-science-api
+      dockerfile: Dockerfile
+    environment:
+      - MIGRATE=true
+      - POSTGRES_HOST=shared-postgres
+      - POSTGRES_PORT=${POSTGRES_PORT}
+      - POSTGRES_USER=${POSTGRES_CITIZEN_SCIENCE_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_CITIZEN_SCIENCE_PASSWORD}
+      - POSTGRES_SCHEMA=${POSTGRES_CITIZEN_SCIENCE_SCHEMA}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - MADOC_GATEWAY_URL=http://gateway:8080
+      - MADOC_SERVICE_JWT_PATH=/app/service-jwt-responses/citizen-science-api.json
+    volumes:
+      - ./var/jwt:/app/service-jwt-responses
+    links:
+      - shared-postgres
 
   storage-api:
     tty: true

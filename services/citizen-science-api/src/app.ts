@@ -1,0 +1,105 @@
+import { Hono } from 'hono';
+
+import { CitizenScienceRepository } from './db.js';
+import { requestMadocUserIdentity } from './jwt.js';
+
+type CreateTopicBody = { title?: unknown; taskUrl?: unknown; body?: unknown };
+type CreateReplyBody = { body?: unknown };
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+export function createCitizenScienceApp(repository: CitizenScienceRepository): Hono {
+  const app = new Hono();
+
+  app.get('/api/citizen-science/health', c => c.text('ok'));
+
+  app.get('/api/citizen-science/forum/topics', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+
+    const topics = await repository.listTopics(identity.siteId);
+    return c.json({ topics });
+  });
+
+  app.post('/api/citizen-science/forum/topics', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+
+    const payload = (await c.req.json().catch(() => null)) as CreateTopicBody | null;
+    if (!payload || !isNonEmptyString(payload.title) || !isNonEmptyString(payload.body)) {
+      return c.text('title and body are required', 400);
+    }
+
+    const taskUrl = isNonEmptyString(payload.taskUrl) ? payload.taskUrl : null;
+
+    const topic = await repository.createTopic({
+      siteId: identity.siteId,
+      authorUserId: identity.userId,
+      authorName: identity.name,
+      title: payload.title,
+      taskUrl,
+      body: payload.body,
+    });
+
+    return c.json(topic, 201);
+  });
+
+  app.get('/api/citizen-science/forum/topics/:id', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+
+    const topicId = Number(c.req.param('id'));
+    if (!Number.isInteger(topicId)) {
+      return c.notFound();
+    }
+
+    const topic = await repository.getTopic(identity.siteId, topicId);
+    if (!topic) {
+      return c.notFound();
+    }
+
+    const replies = await repository.listReplies(identity.siteId, topicId);
+    return c.json({ ...topic, replies });
+  });
+
+  app.post('/api/citizen-science/forum/topics/:id/replies', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+
+    const topicId = Number(c.req.param('id'));
+    if (!Number.isInteger(topicId)) {
+      return c.notFound();
+    }
+
+    const payload = (await c.req.json().catch(() => null)) as CreateReplyBody | null;
+    if (!payload || !isNonEmptyString(payload.body)) {
+      return c.text('body is required', 400);
+    }
+
+    const reply = await repository.createReply({
+      siteId: identity.siteId,
+      topicId,
+      authorUserId: identity.userId,
+      authorName: identity.name,
+      body: payload.body,
+    });
+
+    if (!reply) {
+      return c.notFound();
+    }
+
+    return c.json(reply, 201);
+  });
+
+  return app;
+}

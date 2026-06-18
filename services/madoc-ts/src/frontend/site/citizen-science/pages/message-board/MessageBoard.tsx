@@ -1,40 +1,20 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Navbar } from '../../components/navbar/Navbar';
 import { MessageForm, MessageFormData } from '../../components/messageform/MessageForm';
 import { useUser } from '../../../../shared/hooks/use-site';
 import { useTranslation } from 'react-i18next';
+import { forumApi, ForumTopicWithReplyCount, ForumReply } from '../../utils/cs-api';
 
-type Reply = { id: string; author: string; body: string; createdAt: string; };
-type Message = {
-  id: string;
-  title: string;
-  taskUrl: string;
-  body: string;
-  author: string;
-  createdAt: string;
-  lastActivity: string;
-  replies: Reply[];
-};
-
-const MB_STORAGE_KEY = 'cs_messages';
 const MB_SEEN_KEY = 'cs_seen_cards';
 const MB_UNREAD_KEY = 'cs_unread_count';
-
-const loadMessages = (): Message[] => {
-  try { return JSON.parse(localStorage.getItem(MB_STORAGE_KEY) || '[]'); }
-  catch { return []; }
-};
 
 const loadSeenCards = (): Record<string, number> => {
   try { return JSON.parse(localStorage.getItem(MB_SEEN_KEY) || '{}'); }
   catch { return {}; }
 };
 
-const persistMessages = (msgs: Message[]) =>
-  localStorage.setItem(MB_STORAGE_KEY, JSON.stringify(msgs));
-
-const syncUnread = (msgs: Message[], seen: Record<string, number>) => {
-  const count = msgs.filter(m => !(m.id in seen) || m.replies.length > seen[m.id]).length;
+const syncUnread = (msgs: ForumTopicWithReplyCount[], seen: Record<string, number>) => {
+  const count = msgs.filter(m => !(m.id in seen) || m.reply_count > seen[m.id]).length;
   localStorage.setItem(MB_UNREAD_KEY, count.toString());
   window.dispatchEvent(new Event('mb_updated'));
 };
@@ -58,7 +38,8 @@ export const MessageBoard: React.FC = () => {
   const user = useUser();
   const authorName = user?.name || t('forum_meta_author');
 
-  const [messages, setMessages] = useState<Message[]>(loadMessages);
+  const [topics, setTopics] = useState<ForumTopicWithReplyCount[]>([]);
+  const [repliesByTopic, setRepliesByTopic] = useState<Record<string, ForumReply[]>>({});
   const [seenCards, setSeenCards] = useState<Record<string, number>>(loadSeenCards);
   const [showNewForm, setShowNewForm] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -67,82 +48,79 @@ export const MessageBoard: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<'mine' | 'unread' | 'unanswered' | null>(null);
 
   useEffect(() => {
-    syncUnread(messages, seenCards);
-  }, [messages, seenCards]);
+    forumApi.listTopics().then(res => setTopics(res.topics)).catch(() => setTopics([]));
+  }, []);
 
-  const isUnread = (msg: Message) =>
-    !(msg.id in seenCards) || msg.replies.length > seenCards[msg.id];
+  useEffect(() => {
+    syncUnread(topics, seenCards);
+  }, [topics, seenCards]);
 
-  const sortedMessages = useMemo(() =>
-    [...messages].sort((a, b) =>
-      new Date(b.lastActivity || b.createdAt).getTime() -
-      new Date(a.lastActivity || a.createdAt).getTime()
-    ), [messages]);
+  const isUnread = (msg: ForumTopicWithReplyCount) =>
+    !(msg.id in seenCards) || msg.reply_count > seenCards[msg.id];
 
-  const filteredMessages = useMemo(() => {
-    if (!searchQuery.trim()) return sortedMessages;
+  const sortedTopics = useMemo(() =>
+    [...topics].sort((a, b) =>
+      new Date(b.last_activity || b.created_at).getTime() -
+      new Date(a.last_activity || a.created_at).getTime()
+    ), [topics]);
+
+  const filteredTopics = useMemo(() => {
+    if (!searchQuery.trim()) return sortedTopics;
     const q = searchQuery.toLowerCase();
-    return sortedMessages.filter(m =>
+    return sortedTopics.filter(m =>
       m.title.toLowerCase().includes(q) ||
       m.body.toLowerCase().includes(q) ||
-      m.author.toLowerCase().includes(q)
+      m.author_name.toLowerCase().includes(q)
     );
-  }, [sortedMessages, searchQuery]);
+  }, [sortedTopics, searchQuery]);
 
-  const displayMessages = useMemo(() => {
-    if (!activeFilter) return filteredMessages;
-    if (activeFilter === 'mine') return filteredMessages.filter((m: Message) => m.author === authorName);
-    if (activeFilter === 'unread') return filteredMessages.filter((m: Message) => !(m.id in seenCards) || m.replies.length > seenCards[m.id]);
-    if (activeFilter === 'unanswered') return filteredMessages.filter((m: Message) => m.replies.length === 0);
-    return filteredMessages;
-  }, [filteredMessages, activeFilter, authorName, seenCards]);
+  const displayTopics = useMemo(() => {
+    if (!activeFilter) return filteredTopics;
+    if (activeFilter === 'mine') return filteredTopics.filter(m => m.author_user_id === user?.id);
+    if (activeFilter === 'unread') return filteredTopics.filter(m => !(m.id in seenCards) || m.reply_count > seenCards[m.id]);
+    if (activeFilter === 'unanswered') return filteredTopics.filter(m => m.reply_count === 0);
+    return filteredTopics;
+  }, [filteredTopics, activeFilter, user, seenCards]);
 
-  const handleToggleExpand = (msgId: string) => {
-    if (expandedId === msgId) {
+  const markSeen = useCallback((topicId: string, replyCount: number) => {
+    const updated = { ...seenCards, [topicId]: replyCount };
+    setSeenCards(updated);
+    localStorage.setItem(MB_SEEN_KEY, JSON.stringify(updated));
+  }, [seenCards]);
+
+  const handleToggleExpand = (topicId: string) => {
+    if (expandedId === topicId) {
       setExpandedId(null);
-    } else {
-      setExpandedId(msgId);
-      const msg = messages.find((m: Message) => m.id === msgId);
-      if (msg) {
-        const updated = { ...seenCards, [msgId]: msg.replies.length };
-        setSeenCards(updated);
-        localStorage.setItem(MB_SEEN_KEY, JSON.stringify(updated));
-      }
+      return;
     }
+
+    setExpandedId(topicId);
+    forumApi.getTopic(topicId).then(detail => {
+      setRepliesByTopic(prev => ({ ...prev, [topicId]: detail.replies }));
+      markSeen(topicId, detail.replies.length);
+    });
   };
 
   const handleSubmitMessage = (data: MessageFormData) => {
-    const now = new Date().toISOString();
-    const msg: Message = {
-      id: Date.now().toString(),
-      author: authorName,
-      ...data,
-      createdAt: now,
-      lastActivity: now,
-      replies: [],
-    };
-    const updated = [msg, ...messages];
-    setMessages(updated);
-    persistMessages(updated);
-    setShowNewForm(false);
+    forumApi.createTopic(data).then(topic => {
+      setTopics(prev => [{ ...topic, reply_count: 0 }, ...prev]);
+      setShowNewForm(false);
+    });
   };
 
-  const handleSubmitReply = (e: React.FormEvent, msgId: string) => {
+  const handleSubmitReply = (e: React.FormEvent, topicId: string) => {
     e.preventDefault();
-    const body = replyDrafts[msgId] || '';
+    const body = replyDrafts[topicId] || '';
     if (!body.trim()) return;
-    const now = new Date().toISOString();
-    const reply: Reply = { id: Date.now().toString(), author: authorName, body, createdAt: now };
-    const updated = messages.map((m: Message) =>
-      m.id === msgId ? { ...m, replies: [...m.replies, reply], lastActivity: now } : m
-    );
-    setMessages(updated);
-    persistMessages(updated);
-    const newReplyCount = updated.find((m: Message) => m.id === msgId)?.replies.length ?? 0;
-    const updatedSeen = { ...seenCards, [msgId]: newReplyCount };
-    setSeenCards(updatedSeen);
-    localStorage.setItem(MB_SEEN_KEY, JSON.stringify(updatedSeen));
-    setReplyDrafts((prev: Record<string, string>) => ({ ...prev, [msgId]: '' }));
+
+    forumApi.createReply(topicId, body).then(reply => {
+      setRepliesByTopic(prev => ({ ...prev, [topicId]: [...(prev[topicId] || []), reply] }));
+      setTopics(prev => prev.map(m =>
+        m.id === topicId ? { ...m, reply_count: m.reply_count + 1, last_activity: reply.created_at } : m
+      ));
+      markSeen(topicId, (repliesByTopic[topicId]?.length || 0) + 1);
+      setReplyDrafts(prev => ({ ...prev, [topicId]: '' }));
+    });
   };
 
   return (
@@ -183,7 +161,7 @@ export const MessageBoard: React.FC = () => {
           />
         )}
 
-        {displayMessages.length === 0 && !showNewForm && (
+        {displayTopics.length === 0 && !showNewForm && (
           <p className="text-gray-500 text-[0.95rem] text-center py-10">
             {activeFilter || searchQuery.trim()
               ? t('forum_empty_search_or_filter')
@@ -192,8 +170,9 @@ export const MessageBoard: React.FC = () => {
         )}
 
         <div className="flex flex-col gap-2">
-          {displayMessages.map((msg: Message) => {
+          {displayTopics.map((msg: ForumTopicWithReplyCount) => {
             const unread = isUnread(msg);
+            const replies = repliesByTopic[msg.id] || [];
             return (
               <div key={msg.id} className="border border-gray-200 rounded-lg px-4 py-3 bg-white">
                 <div className="flex justify-between items-center gap-3 mb-1">
@@ -202,13 +181,13 @@ export const MessageBoard: React.FC = () => {
                       {unread && <span className="inline-block w-2 h-2 rounded-full bg-green-500 flex-shrink-0" aria-label="nieuw" />}
                       {msg.title}
                     </h3>
-                    <span className="text-xs text-gray-400">{msg.author} · {formatDate(msg.createdAt)}</span>
+                    <span className="text-xs text-gray-400">{msg.author_name} · {formatDate(msg.created_at)}</span>
                   </div>
                   <button className={btnGhost} onClick={() => handleToggleExpand(msg.id)}>
-                    {msg.replies.length > 0
-                      ? msg.replies.length === 1
-                        ? `${msg.replies.length} ${t('forum_btn_replies_one')}`
-                        : `${msg.replies.length} ${t('forum_btn_replies_many')}`
+                    {msg.reply_count > 0
+                      ? msg.reply_count === 1
+                        ? `${msg.reply_count} ${t('forum_btn_replies_one')}`
+                        : `${msg.reply_count} ${t('forum_btn_replies_many')}`
                       : t('forum_btn_reply')}
                     {expandedId === msg.id ? ' ▲' : ' ▼'}
                   </button>
@@ -216,19 +195,19 @@ export const MessageBoard: React.FC = () => {
 
                 <p className="text-[0.9rem] text-[#555] leading-[1.4] my-1 mb-[6px] line-clamp-2">{msg.body}</p>
 
-                {msg.taskUrl && (
-                  <a href={msg.taskUrl} className="inline-block text-[0.85rem] text-[var(--cs-primary)] no-underline mb-1 hover:underline" target="_blank" rel="noopener noreferrer">
+                {msg.task_url && (
+                  <a href={msg.task_url} className="inline-block text-[0.85rem] text-[var(--cs-primary)] no-underline mb-1 hover:underline" target="_blank" rel="noopener noreferrer">
                     {t('forum_view_task')}
                   </a>
                 )}
 
                 {expandedId === msg.id && (
                   <div className="mt-3 border-t border-gray-100 pt-3 flex flex-col gap-2">
-                    {msg.replies.length > 0 && (
+                    {replies.length > 0 && (
                       <div className="flex flex-col gap-[6px]">
-                        {msg.replies.map(reply => (
+                        {replies.map(reply => (
                           <div key={reply.id} className="bg-gray-50 border-l-[3px] border-[var(--cs-primary)] rounded-r-[6px] py-2 px-3 ml-2">
-                            <span className="text-xs text-gray-400">{reply.author} · {formatDate(reply.createdAt)}</span>
+                            <span className="text-xs text-gray-400">{reply.author_name} · {formatDate(reply.created_at)}</span>
                             <p className="m-0 mt-1 text-[0.9rem] text-gray-800 leading-[1.5]">{reply.body}</p>
                           </div>
                         ))}
