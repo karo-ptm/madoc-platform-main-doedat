@@ -14,7 +14,7 @@ export type ForumTopic = {
   last_activity: Date;
 };
 
-export type ForumTopicWithReplyCount = ForumTopic & { reply_count: number };
+export type ForumTopicWithReplyCount = ForumTopic & { reply_count: number; last_seen_reply_count: number | null };
 
 export type ForumReply = {
   id: number;
@@ -116,6 +116,16 @@ export class CitizenScienceRepository {
         ON ${this.table('forum_replies')} (topic_id, created_at ASC)
       `);
 
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS ${this.table('forum_read_state')} (
+          user_id INTEGER NOT NULL,
+          topic_id BIGINT NOT NULL REFERENCES ${this.table('forum_topics')} (id) ON DELETE CASCADE,
+          last_seen_reply_count INTEGER NOT NULL DEFAULT 0,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          PRIMARY KEY (user_id, topic_id)
+        )
+      `);
+
       await client.query('COMMIT');
     } catch (error) {
       await client.query('ROLLBACK');
@@ -125,17 +135,19 @@ export class CitizenScienceRepository {
     }
   }
 
-  async listTopics(siteId: number): Promise<ForumTopicWithReplyCount[]> {
+  async listTopics(siteId: number, userId: number): Promise<ForumTopicWithReplyCount[]> {
     const result = await this.pool.query<ForumTopicWithReplyCount>(
       `
-      SELECT t.*, COUNT(r.id)::int AS reply_count
+      SELECT t.*, COUNT(r.id)::int AS reply_count,
+        rs.last_seen_reply_count AS last_seen_reply_count
       FROM ${this.table('forum_topics')} t
       LEFT JOIN ${this.table('forum_replies')} r ON r.topic_id = t.id
+      LEFT JOIN ${this.table('forum_read_state')} rs ON rs.topic_id = t.id AND rs.user_id = $2
       WHERE t.site_id = $1
-      GROUP BY t.id
+      GROUP BY t.id, rs.last_seen_reply_count
       ORDER BY t.last_activity DESC
     `,
-      [siteId]
+      [siteId, userId]
     );
 
     return result.rows;
@@ -229,5 +241,43 @@ export class CitizenScienceRepository {
     } finally {
       client.release();
     }
+  }
+
+  async deleteTopic(siteId: number, topicId: number): Promise<boolean> {
+    const result = await this.pool.query(
+      `DELETE FROM ${this.table('forum_topics')} WHERE id = $1 AND site_id = $2`,
+      [topicId, siteId]
+    );
+
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async markAllEmptyTopicsSeen(siteId: number, userId: number): Promise<void> {
+    await this.pool.query(
+      `
+      INSERT INTO ${this.table('forum_read_state')} (user_id, topic_id, last_seen_reply_count)
+      SELECT $2, t.id, 0
+      FROM ${this.table('forum_topics')} t
+      LEFT JOIN ${this.table('forum_replies')} r ON r.topic_id = t.id
+      WHERE t.site_id = $1
+      GROUP BY t.id
+      HAVING COUNT(r.id) = 0
+      ON CONFLICT (user_id, topic_id) DO NOTHING
+    `,
+      [siteId, userId]
+    );
+  }
+
+  async markTopicSeen(userId: number, topicId: number, replyCount: number): Promise<void> {
+    await this.pool.query(
+      `
+      INSERT INTO ${this.table('forum_read_state')} (user_id, topic_id, last_seen_reply_count)
+      VALUES ($1, $2, $3)
+      ON CONFLICT (user_id, topic_id) DO UPDATE
+      SET last_seen_reply_count = EXCLUDED.last_seen_reply_count, updated_at = NOW()
+      WHERE ${this.table('forum_read_state')}.last_seen_reply_count < EXCLUDED.last_seen_reply_count
+    `,
+      [userId, topicId, replyCount]
+    );
   }
 }

@@ -13,17 +13,6 @@ import { forumApi } from '../../api/cs-api';
 
 const LANGUAGES = citizenScienceConfig.supportedLanguages;
 
-const MB_SEEN_KEY = 'cs_seen_cards';
-const MB_UNREAD_KEY = 'cs_unread_count';
-
-const getMbNewCount = () =>
-  parseInt(localStorage.getItem(MB_UNREAD_KEY) || '0');
-
-const loadSeenCards = (): Record<string, number> => {
-  try { return JSON.parse(localStorage.getItem(MB_SEEN_KEY) || '{}'); }
-  catch { return {}; }
-};
-
 const navLinkClass = (isActive: boolean) =>
   `no-underline text-base transition-colors duration-200 hover:text-[var(--cs-primary)]
    block py-[10px] border-t border-[#f0f0f0]
@@ -36,7 +25,7 @@ const dropdownItemClass =
 export const Navbar: React.FC = () => {
   const { t } = useTranslation('citizen-science');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [newMsgCount, setNewMsgCount] = useState(getMbNewCount);
+  const [newMsgCount, setNewMsgCount] = useState(0);
   const user = useUser();
   const siteSlug = getSiteSlug();
   const location = useLocation();
@@ -64,19 +53,21 @@ export const Navbar: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const handler = () => setNewMsgCount(getMbNewCount());
-    window.addEventListener('mb_updated', handler);
-    return () => window.removeEventListener('mb_updated', handler);
-  }, []);
-
-  useEffect(() => {
     if (!user) return;
-    forumApi.listTopics().then(res => {
-      const seen = loadSeenCards();
-      const count = res.topics.filter(m => !(m.id in seen) || m.reply_count > seen[m.id]).length;
-      localStorage.setItem(MB_UNREAD_KEY, count.toString());
-      setNewMsgCount(count);
-    }).catch(() => {});
+
+    const refreshUnreadCount = () => {
+      forumApi.listTopics().then(res => {
+        const count = res.topics.filter(m => {
+          const seen = m.last_seen_reply_count;
+          return seen === null || m.reply_count > seen;
+        }).length;
+        setNewMsgCount(count);
+      }).catch(() => {});
+    };
+
+    refreshUnreadCount();
+    window.addEventListener('mb_updated', refreshUnreadCount);
+    return () => window.removeEventListener('mb_updated', refreshUnreadCount);
   }, [user?.id]);
 
   useEffect(() => {

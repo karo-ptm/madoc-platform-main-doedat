@@ -78,6 +78,7 @@ export type MadocUserIdentity = {
   userId: number;
   siteId: number;
   name: string;
+  scope: string[];
 };
 
 export function requestMadocUserIdentity(context: Context): MadocUserIdentity | null {
@@ -101,9 +102,12 @@ export function requestMadocUserIdentity(context: Context): MadocUserIdentity | 
     return null;
   }
 
+  const scope = typeof payload.scope === 'string' ? payload.scope.split(' ').filter(Boolean) : [];
+
   return {
     userId: Number(userMatch[1]),
     siteId: Number(siteMatch[1]),
     name,
+    scope,
   };
 }

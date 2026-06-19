@@ -1,23 +1,10 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { CsPage } from '../../components/CsPage';
 import { MessageForm, MessageFormData } from '../../components/messageform/MessageForm';
 import { useUser } from '../../hooks/use-current-user';
 import { useTranslation } from 'react-i18next';
 import { forumApi, ForumTopicWithReplyCount, ForumReply } from '../../api/cs-api';
-
-const MB_SEEN_KEY = 'cs_seen_cards';
-const MB_UNREAD_KEY = 'cs_unread_count';
-
-const loadSeenCards = (): Record<string, number> => {
-  try { return JSON.parse(localStorage.getItem(MB_SEEN_KEY) || '{}'); }
-  catch { return {}; }
-};
-
-const syncUnread = (msgs: ForumTopicWithReplyCount[], seen: Record<string, number>) => {
-  const count = msgs.filter(m => !(m.id in seen) || m.reply_count > seen[m.id]).length;
-  localStorage.setItem(MB_UNREAD_KEY, count.toString());
-  window.dispatchEvent(new Event('mb_updated'));
-};
+import { TrashIcon } from '../../icons/TrashIcon';
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' });
@@ -40,7 +27,6 @@ export const MessageBoard: React.FC = () => {
 
   const [topics, setTopics] = useState<ForumTopicWithReplyCount[]>([]);
   const [repliesByTopic, setRepliesByTopic] = useState<Record<string, ForumReply[]>>({});
-  const [seenCards, setSeenCards] = useState<Record<string, number>>(loadSeenCards);
   const [showNewForm, setShowNewForm] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
@@ -48,15 +34,22 @@ export const MessageBoard: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<'mine' | 'unread' | 'unanswered' | null>(null);
 
   useEffect(() => {
-    forumApi.listTopics().then(res => setTopics(res.topics)).catch(() => setTopics([]));
+    forumApi.listTopics().then(res => {
+      setTopics(res.topics);
+      return forumApi.visitForum().then(() => {
+        window.dispatchEvent(new Event('mb_updated'));
+      });
+    }).catch(() => setTopics([]));
   }, []);
 
   useEffect(() => {
-    syncUnread(topics, seenCards);
-  }, [topics, seenCards]);
+    window.dispatchEvent(new Event('mb_updated'));
+  }, [topics]);
 
-  const isUnread = (msg: ForumTopicWithReplyCount) =>
-    !(msg.id in seenCards) || msg.reply_count > seenCards[msg.id];
+  const isUnread = (msg: ForumTopicWithReplyCount) => {
+    const seen = msg.last_seen_reply_count;
+    return seen === null || msg.reply_count > seen;
+  };
 
   const sortedTopics = useMemo(() =>
     [...topics].sort((a, b) =>
@@ -77,16 +70,10 @@ export const MessageBoard: React.FC = () => {
   const displayTopics = useMemo(() => {
     if (!activeFilter) return filteredTopics;
     if (activeFilter === 'mine') return filteredTopics.filter(m => m.author_user_id === user?.id);
-    if (activeFilter === 'unread') return filteredTopics.filter(m => !(m.id in seenCards) || m.reply_count > seenCards[m.id]);
+    if (activeFilter === 'unread') return filteredTopics.filter(isUnread);
     if (activeFilter === 'unanswered') return filteredTopics.filter(m => m.reply_count === 0);
     return filteredTopics;
-  }, [filteredTopics, activeFilter, user, seenCards]);
-
-  const markSeen = useCallback((topicId: string, replyCount: number) => {
-    const updated = { ...seenCards, [topicId]: replyCount };
-    setSeenCards(updated);
-    localStorage.setItem(MB_SEEN_KEY, JSON.stringify(updated));
-  }, [seenCards]);
+  }, [filteredTopics, activeFilter, user]);
 
   const handleToggleExpand = (topicId: string) => {
     if (expandedId === topicId) {
@@ -97,13 +84,23 @@ export const MessageBoard: React.FC = () => {
     setExpandedId(topicId);
     forumApi.getTopic(topicId).then(detail => {
       setRepliesByTopic(prev => ({ ...prev, [topicId]: detail.replies }));
-      markSeen(topicId, detail.replies.length);
+      setTopics(prev => prev.map(m =>
+        m.id === topicId ? { ...m, last_seen_reply_count: detail.replies.length } : m
+      ));
+    });
+  };
+
+  const handleDeleteTopic = (topicId: string) => {
+    if (!window.confirm(t('forum_confirm_delete'))) return;
+
+    forumApi.deleteTopic(topicId).then(() => {
+      setTopics(prev => prev.filter(m => m.id !== topicId));
     });
   };
 
   const handleSubmitMessage = (data: MessageFormData) => {
     forumApi.createTopic(data).then(topic => {
-      setTopics(prev => [{ ...topic, reply_count: 0 }, ...prev]);
+      setTopics(prev => [{ ...topic, reply_count: 0, last_seen_reply_count: 0 }, ...prev]);
       setShowNewForm(false);
     });
   };
@@ -116,9 +113,10 @@ export const MessageBoard: React.FC = () => {
     forumApi.createReply(topicId, body).then(reply => {
       setRepliesByTopic(prev => ({ ...prev, [topicId]: [...(prev[topicId] || []), reply] }));
       setTopics(prev => prev.map(m =>
-        m.id === topicId ? { ...m, reply_count: m.reply_count + 1, last_activity: reply.created_at } : m
+        m.id === topicId
+          ? { ...m, reply_count: m.reply_count + 1, last_activity: reply.created_at, last_seen_reply_count: m.reply_count + 1 }
+          : m
       ));
-      markSeen(topicId, (repliesByTopic[topicId]?.length || 0) + 1);
       setReplyDrafts(prev => ({ ...prev, [topicId]: '' }));
     });
   };
@@ -182,14 +180,26 @@ export const MessageBoard: React.FC = () => {
                     </h3>
                     <span className="text-xs text-gray-400">{msg.author_name} · {formatDate(msg.created_at)}</span>
                   </div>
-                  <button className={btnGhost} onClick={() => handleToggleExpand(msg.id)}>
-                    {msg.reply_count > 0
-                      ? msg.reply_count === 1
-                        ? `${msg.reply_count} ${t('forum_btn_replies_one')}`
-                        : `${msg.reply_count} ${t('forum_btn_replies_many')}`
-                      : t('forum_btn_reply')}
-                    {expandedId === msg.id ? ' ▲' : ' ▼'}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button className={btnGhost} onClick={() => handleToggleExpand(msg.id)}>
+                      {msg.reply_count > 0
+                        ? msg.reply_count === 1
+                          ? `${msg.reply_count} ${t('forum_btn_replies_one')}`
+                          : `${msg.reply_count} ${t('forum_btn_replies_many')}`
+                        : t('forum_btn_reply')}
+                      {expandedId === msg.id ? ' ▲' : ' ▼'}
+                    </button>
+                    {user?.scope.includes('site.admin') && (
+                      <button
+                        className="bg-transparent border-none cursor-pointer text-gray-400 text-base px-1 flex items-center hover:text-red-600 transition-colors duration-200"
+                        onClick={() => handleDeleteTopic(msg.id)}
+                        aria-label={t('forum_btn_delete')}
+                        title={t('forum_btn_delete')}
+                      >
+                        <TrashIcon />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <p className="text-[0.9rem] text-[#555] leading-[1.4] my-1 mb-[6px] line-clamp-2">{msg.body}</p>

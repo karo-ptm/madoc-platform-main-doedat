@@ -35,7 +35,7 @@ export type ForumTopic = {
   last_activity: string;
 };
 
-export type ForumTopicWithReplyCount = ForumTopic & { reply_count: number };
+export type ForumTopicWithReplyCount = ForumTopic & { reply_count: number; last_seen_reply_count: number | null };
 
 export type ForumReply = {
   id: string;
@@ -62,4 +62,8 @@ export const forumApi = {
       method: 'POST',
       body: JSON.stringify({ body }),
     }),
+
+  visitForum: () => csFetch<void>('/forum/topics/visit', { method: 'POST' }),
+
+  deleteTopic: (topicId: string) => csFetch<void>(`/forum/topics/${topicId}`, { method: 'DELETE' }),
 };

@@ -21,8 +21,18 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
       return c.text('Unauthorized', 401);
     }
 
-    const topics = await repository.listTopics(identity.siteId);
+    const topics = await repository.listTopics(identity.siteId, identity.userId);
     return c.json({ topics });
+  });
+
+  app.post('/api/citizen-science/forum/topics/visit', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+
+    await repository.markAllEmptyTopicsSeen(identity.siteId, identity.userId);
+    return c.body(null, 204);
   });
 
   app.post('/api/citizen-science/forum/topics', async c => {
@@ -47,6 +57,8 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
       body: payload.body,
     });
 
+    await repository.markTopicSeen(identity.userId, topic.id, 0);
+
     return c.json(topic, 201);
   });
 
@@ -67,7 +79,31 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
     }
 
     const replies = await repository.listReplies(identity.siteId, topicId);
+    await repository.markTopicSeen(identity.userId, topicId, replies.length);
     return c.json({ ...topic, replies });
+  });
+
+  app.delete('/api/citizen-science/forum/topics/:id', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+
+    if (!identity.scope.includes('site.admin')) {
+      return c.text('Forbidden', 403);
+    }
+
+    const topicId = Number(c.req.param('id'));
+    if (!Number.isInteger(topicId)) {
+      return c.notFound();
+    }
+
+    const deleted = await repository.deleteTopic(identity.siteId, topicId);
+    if (!deleted) {
+      return c.notFound();
+    }
+
+    return c.body(null, 204);
   });
 
   app.post('/api/citizen-science/forum/topics/:id/replies', async c => {
@@ -97,6 +133,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
     if (!reply) {
       return c.notFound();
     }
+
+    const replies = await repository.listReplies(identity.siteId, topicId);
+    await repository.markTopicSeen(identity.userId, topicId, replies.length);
 
     return c.json(reply, 201);
   });
