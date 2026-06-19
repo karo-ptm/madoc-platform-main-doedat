@@ -191,7 +191,7 @@ export const Navbar: React.FC = () => {
                     <li><a href={`/s/${siteSlug}/reviews`} className={dropdownItemClass} {...itemProps[idxReview]}>{t('nav_review')}</a></li>
                   )}
                   {showAdmin && (
-                    <li><a href={`/s/${siteSlug}/admin`} className={dropdownItemClass} {...itemProps[idxSiteAdmin]}>{t('nav_site_admin')}</a></li>
+                    <li><HrefLink href="/beheer" className={dropdownItemClass} {...itemProps[idxSiteAdmin]}>{t('nav_site_admin')}</HrefLink></li>
                   )}
                   <li className="border-t border-[#eee] mt-1 pt-1">
                     <a

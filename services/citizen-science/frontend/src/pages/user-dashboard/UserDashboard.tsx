@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from 'react-query';
 import { Navigate } from 'react-router-dom';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { useUser } from '../../hooks/use-current-user';
 import { madocClient } from '../../api/madoc-client';
 import { CrowdsourcingTask } from '../../types/crowdsourcing-task';
@@ -9,23 +10,17 @@ import { parseUrn } from '../../utility/parse-urn';
 import { HrefLink } from '../../utility/href-link';
 import { CsPage } from '../../components/CsPage';
 import { citizenScienceConfig } from '../../citizen-science-config';
+import { InternationalString } from '../../components/LocaleString';
 
 const collectiesSlug = citizenScienceConfig.collectiesSlug;
 
-const CHART_COLORS = { draft: '#f0b429', done: '#4aad52' };
+const PROJECT_CHART_COLORS = ['#4361ee', '#e63946', '#f4a261', '#2a9d8f', '#9b5de5', '#f15bb5', '#43aa8b', '#ffb703'];
 
-// ── SVG donut chart ────────────────────────────────────────────────
-function polar(cx: number, cy: number, r: number, angle: number) {
-  return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
-}
-
-function slicePath(cx: number, cy: number, r1: number, r2: number, a0: number, a1: number): string {
-  const p1 = polar(cx, cy, r2, a0);
-  const p2 = polar(cx, cy, r2, a1);
-  const p3 = polar(cx, cy, r1, a1);
-  const p4 = polar(cx, cy, r1, a0);
-  const large = a1 - a0 > Math.PI ? 1 : 0;
-  return `M${p1.x} ${p1.y} A${r2} ${r2} 0 ${large} 1 ${p2.x} ${p2.y} L${p3.x} ${p3.y} A${r1} ${r1} 0 ${large} 0 ${p4.x} ${p4.y}Z`;
+function localeText(label: InternationalString | string | undefined, language: string): string {
+  if (!label) return '';
+  if (typeof label === 'string') return label;
+  const candidate = label[language] || Object.values(label)[0];
+  return candidate ? candidate.join(' ') : '';
 }
 
 interface ChartSegment { value: number; color: string; name: string }
@@ -33,25 +28,20 @@ interface ChartSegment { value: number; color: string; name: string }
 function DonutChart({ segments }: { segments: ChartSegment[] }) {
   const total = segments.reduce((s, seg) => s + seg.value, 0);
   if (total === 0) return null;
-  const cx = 100, cy = 100, r1 = 52, r2 = 88, gap = 0.04;
-  let angle = -Math.PI / 2;
+  const data = segments.filter(s => s.value > 0);
   return (
-    <svg viewBox="0 0 200 200" className="w-[120px] h-[120px] block max-[768px]:w-[80px] max-[768px]:h-[80px]" aria-hidden="true">
-      {segments.filter(s => s.value > 0).map((seg, i) => {
-        const sweep = (seg.value / total) * 2 * Math.PI;
-        const a0 = angle + gap / 2;
-        const a1 = angle + sweep - gap / 2;
-        angle += sweep;
-        return (
-          <path key={i} d={slicePath(cx, cy, r1, r2, a0, a1)} fill={seg.color}>
-            <title>{seg.name}: {seg.value}</title>
-          </path>
-        );
-      })}
-    </svg>
+    <div className="w-[120px] h-[120px] max-[768px]:w-[80px] max-[768px]:h-[80px]">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie data={data} dataKey="value" nameKey="name" outerRadius="100%" paddingAngle={2} startAngle={90} endAngle={-270}>
+            {data.map((seg, i) => <Cell key={i} fill={seg.color} stroke="none" />)}
+          </Pie>
+          <Tooltip formatter={(value: number) => `${value} (${Math.round((value / total) * 100)}%)`} />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
-// ──────────────────────────────────────────────────────────────────
 
 const BADGE_CLASSES: Record<string, string> = {
   done:     'bg-[#d1e7dd] text-[#0a5940]',
@@ -136,7 +126,7 @@ const tabBtnClass = (isActive: boolean) =>
   (isActive ? 'font-semibold text-[var(--cs-primary)] border-b-[var(--cs-primary)]' : 'font-medium text-gray-500 border-b-transparent');
 
 export const UserDashboard: React.FC = () => {
-  const { t } = useTranslation('citizen-science');
+  const { t, i18n } = useTranslation('citizen-science');
   const user = useUser();
   const [activeTab, setActiveTab] = useState<'saved' | 'done'>('saved');
 
@@ -165,14 +155,20 @@ export const UserDashboard: React.FC = () => {
     { enabled: !!user }
   );
 
-  const projectMap = useMemo<Record<string, string>>(() => {
+  const projectInfoMap = useMemo<Record<string, { slug: string; label: InternationalString | string }>>(() => {
     if (!projectsData?.projects) return {};
-    const map: Record<string, string> = {};
+    const map: Record<string, { slug: string; label: InternationalString | string }> = {};
     for (const p of projectsData.projects) {
-      if (p.task_id) map[String(p.task_id)] = p.slug;
+      if (p.task_id) map[String(p.task_id)] = { slug: p.slug, label: p.label };
     }
     return map;
   }, [projectsData]);
+
+  const projectMap = useMemo<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    for (const id in projectInfoMap) map[id] = projectInfoMap[id].slug;
+    return map;
+  }, [projectInfoMap]);
 
   if (!user) return <Navigate to="/login" />;
 
@@ -231,10 +227,17 @@ export const UserDashboard: React.FC = () => {
   const percentage = siteTotal > 0 ? ((userDoneCount / siteTotal) * 100).toFixed(2) : null;
   const isLoading = tasksStatus === 'loading';
 
-  const chartSegments: ChartSegment[] = [
-    { name: t('my_tasks_status_draft'), value: savedTasks.length, color: CHART_COLORS.draft },
-    { name: t('my_tasks_status_done'), value: doneCount, color: CHART_COLORS.done },
-  ];
+  const projectTaskCounts: Record<string, number> = {};
+  for (const task of contributedTasks) {
+    if (!task.root_task) continue;
+    const id = String(task.root_task);
+    projectTaskCounts[id] = (projectTaskCounts[id] || 0) + 1;
+  }
+  const chartSegments: ChartSegment[] = Object.entries(projectTaskCounts).map(([id, value], i) => {
+    const info = projectInfoMap[id];
+    const name = info ? (localeText(info.label, i18n.language) || info.slug) : id;
+    return { name, value, color: PROJECT_CHART_COLORS[i % PROJECT_CHART_COLORS.length] };
+  });
 
   return (
     <CsPage>
@@ -271,15 +274,20 @@ export const UserDashboard: React.FC = () => {
 
           <div className="flex-1 min-w-[220px] max-[768px]:min-w-0 max-[768px]:w-full">
             <div className="bg-white rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.07)] p-6 flex flex-col gap-5 mb-4 max-[768px]:flex-row max-[768px]:flex-wrap max-[768px]:gap-6 max-[768px]:p-5">
+              <h2 className="text-[0.78rem] font-bold text-gray-500 uppercase tracking-[0.04em] m-0 max-[768px]:w-full">{t('my_tasks_contribution_title')}</h2>
               <div className="flex flex-col items-center gap-3 max-[768px]:flex-row max-[768px]:items-center">
                 <DonutChart segments={chartSegments} />
                 <div className="flex flex-col gap-[6px] text-[0.82rem] text-gray-600 w-full">
-                  {chartSegments.filter(s => s.value > 0).map(s => (
-                    <div key={s.name} className="flex items-center gap-[6px]">
-                      <span className="w-[10px] h-[10px] rounded-full flex-shrink-0" style={{ background: s.color }} />
-                      <span>{s.name}: {s.value}</span>
-                    </div>
-                  ))}
+                  {chartSegments.filter(s => s.value > 0).map(s => {
+                    const total = chartSegments.reduce((sum, seg) => sum + seg.value, 0);
+                    const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
+                    return (
+                      <div key={s.name} className="flex items-center gap-[6px]">
+                        <span className="w-[10px] h-[10px] rounded-full flex-shrink-0" style={{ background: s.color }} />
+                        <span>{s.name} ({pct}%)</span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 

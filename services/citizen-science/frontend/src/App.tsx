@@ -8,6 +8,11 @@ import { ProjectDetail } from './pages/project-detail/ProjectDetail';
 import { About } from './pages/about/About';
 import { UserDashboard } from './pages/user-dashboard/UserDashboard';
 import { MessageBoard } from './pages/message-board/MessageBoard';
+import { SiteManagement } from './pages/site-management/SiteManagement';
+import { ProjectManagement } from './pages/site-management/ProjectManagement';
+import { Announcements } from './pages/site-management/Announcements';
+import { UserManagement } from './pages/site-management/UserManagement';
+import { PageManagement } from './pages/site-management/PageManagement';
 
 const slug = citizenScienceConfig.collectiesSlug;
 
@@ -21,6 +26,11 @@ export const App: React.FC = () => {
         <Route path="/about" element={<About />} />
         <Route path="/messageboard" element={<MessageBoard />} />
         <Route path="/my-tasks" element={<UserDashboard />} />
+        <Route path="/beheer" element={<SiteManagement />} />
+        <Route path="/beheer/projecten" element={<ProjectManagement />} />
+        <Route path="/beheer/meldingen" element={<Announcements />} />
+        <Route path="/beheer/gebruikers" element={<UserManagement />} />
+        <Route path="/beheer/paginas" element={<PageManagement />} />
         <Route path={`/${slug}`} element={<Projects />} />
         <Route path={`/${slug}/:slug`} element={<ProjectDetail />} />
       </Routes>
