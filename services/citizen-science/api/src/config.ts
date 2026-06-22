@@ -46,4 +46,10 @@ export const appConfig = {
   startupRetryCount: requiredNumber('STARTUP_RETRY_COUNT', 120),
   madocGatewayUrl: process.env.MADOC_GATEWAY_URL ?? 'http://gateway:8080',
   madocServiceJwtPath: process.env.MADOC_SERVICE_JWT_PATH ?? '/app/service-jwt-responses/citizen-science-api.json',
+  smtpHost: process.env.SMTP_HOST,
+  smtpPort: process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : undefined,
+  smtpSecurity: process.env.SMTP_SECURITY,
+  smtpUser: process.env.SMTP_USER,
+  smtpPassword: process.env.SMTP_PASSWORD,
+  mailFromUser: process.env.MAIL_FROM_USER,
 };

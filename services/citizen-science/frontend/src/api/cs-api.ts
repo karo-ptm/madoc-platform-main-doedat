@@ -1,4 +1,5 @@
 import { getJwt } from './jwt';
+import { getSiteSlug } from './slug';
 
 async function csFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const jwt = getJwt();
@@ -66,4 +67,41 @@ export const forumApi = {
   visitForum: () => csFetch<void>('/forum/topics/visit', { method: 'POST' }),
 
   deleteTopic: (topicId: string) => csFetch<void>(`/forum/topics/${topicId}`, { method: 'DELETE' }),
+};
+
+// Order here is the default display order (navbar + page management) for sites that
+// haven't customized it yet — must match SITE_PAGE_KEYS in services/citizen-science/api/src/db.ts.
+export const SITE_PAGE_KEYS = ['institutions', 'forum', 'about', 'help', 'contact'] as const;
+export type SitePageKey = (typeof SITE_PAGE_KEYS)[number];
+export type SitePageLang = 'nl' | 'en' | 'fr' | 'de';
+
+export type SitePage = {
+  site_id: number;
+  page_key: SitePageKey;
+  is_active: boolean;
+  content: Partial<Record<SitePageLang, string>>;
+  contact_email: string | null;
+  sort_order: number;
+  updated_at: string;
+};
+
+export const sitePagesApi = {
+  list: () => csFetch<{ pages: SitePage[] }>(`/site-pages?slug=${getSiteSlug()}`),
+
+  setActive: (key: SitePageKey, isActive: boolean) =>
+    csFetch<void>(`/site-pages/${key}`, { method: 'PUT', body: JSON.stringify({ isActive }) }),
+
+  setContent: (key: SitePageKey, lang: SitePageLang, contentMd: string) =>
+    csFetch<void>(`/site-pages/${key}/content`, { method: 'PUT', body: JSON.stringify({ lang, contentMd }) }),
+
+  setContactEmail: (email: string) =>
+    csFetch<void>('/site-pages/contact/email', { method: 'PUT', body: JSON.stringify({ email }) }),
+
+  setOrder: (order: SitePageKey[]) =>
+    csFetch<void>('/site-pages/order', { method: 'PUT', body: JSON.stringify({ order }) }),
+};
+
+export const contactApi = {
+  send: (data: { name: string; email: string; message: string; website: string }) =>
+    csFetch<void>(`/contact?slug=${getSiteSlug()}`, { method: 'POST', body: JSON.stringify(data) }),
 };

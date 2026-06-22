@@ -5,6 +5,7 @@ import { useUser } from '../../hooks/use-current-user';
 import { useTranslation } from 'react-i18next';
 import { forumApi, ForumTopicWithReplyCount, ForumReply } from '../../api/cs-api';
 import { TrashIcon } from '../../icons/TrashIcon';
+import { ChevronIcon } from '../../icons/ChevronIcon';
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' });
@@ -181,17 +182,17 @@ export const MessageBoard: React.FC = () => {
                     <span className="text-xs text-gray-400">{msg.author_name} · {formatDate(msg.created_at)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button className={btnGhost} onClick={() => handleToggleExpand(msg.id)}>
+                    <button className={`${btnGhost} flex items-center gap-1`} onClick={() => handleToggleExpand(msg.id)}>
                       {msg.reply_count > 0
                         ? msg.reply_count === 1
                           ? `${msg.reply_count} ${t('forum_btn_replies_one')}`
                           : `${msg.reply_count} ${t('forum_btn_replies_many')}`
                         : t('forum_btn_reply')}
-                      {expandedId === msg.id ? ' ▲' : ' ▼'}
+                      <ChevronIcon className={`transition-transform duration-200 ${expandedId === msg.id ? 'rotate-180' : ''}`} />
                     </button>
                     {user?.scope.includes('site.admin') && (
                       <button
-                        className="bg-transparent border-none cursor-pointer text-gray-400 text-base px-1 flex items-center hover:text-red-600 transition-colors duration-200"
+                        className="bg-transparent border-none cursor-pointer text-gray-600 text-base px-1 flex items-center hover:text-[var(--cs-primary)] transition-colors duration-200"
                         onClick={() => handleDeleteTopic(msg.id)}
                         aria-label={t('forum_btn_delete')}
                         title={t('forum_btn_delete')}

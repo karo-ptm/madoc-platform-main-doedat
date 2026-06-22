@@ -1,5 +1,7 @@
 import type { Context } from 'hono';
 
+import { getSiteIdBySlug } from './madoc-client.js';
+
 function toBase64(input: string): string {
   const normalized = input.replace(/-/g, '+').replace(/_/g, '/');
   const padding = normalized.length % 4;
@@ -110,4 +112,23 @@ export function requestMadocUserIdentity(context: Context): MadocUserIdentity | 
     name,
     scope,
   };
+}
+
+/**
+ * Resolves the site id for requests that may come from logged-out visitors (no JWT).
+ * Logged-in users resolve instantly from their JWT; anonymous visitors are resolved
+ * via the `slug` query param against Madoc's public site-by-slug lookup.
+ */
+export async function resolveSiteId(context: Context): Promise<number | null> {
+  const identity = requestMadocUserIdentity(context);
+  if (identity) {
+    return identity.siteId;
+  }
+
+  const slug = context.req.query('slug');
+  if (!slug) {
+    return null;
+  }
+
+  return getSiteIdBySlug(slug);
 }

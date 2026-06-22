@@ -203,6 +203,12 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
       - MADOC_GATEWAY_URL=http://gateway:8080
       - MADOC_SERVICE_JWT_PATH=/app/service-jwt-responses/citizen-science-api.json
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_SECURITY=${SMTP_SECURITY}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - MAIL_FROM_USER=${MAIL_FROM_USER}
     volumes:
       - ./var/jwt:/app/service-jwt-responses
     links:

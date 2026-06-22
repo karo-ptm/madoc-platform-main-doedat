@@ -2,10 +2,15 @@ import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { getSiteSlug } from './api/slug';
 import { citizenScienceConfig } from './citizen-science-config';
+import { SitePagesProvider } from './contexts/SitePagesContext';
+import { PageGate } from './components/PageGate';
 import { Homepage } from './pages/homepage/Homepage';
 import { Projects } from './pages/projects/Projects';
 import { ProjectDetail } from './pages/project-detail/ProjectDetail';
 import { About } from './pages/about/About';
+import { Help } from './pages/help/Help';
+import { Institutions } from './pages/institutions/Institutions';
+import { Contact } from './pages/contact/Contact';
 import { UserDashboard } from './pages/user-dashboard/UserDashboard';
 import { MessageBoard } from './pages/message-board/MessageBoard';
 import { SiteManagement } from './pages/site-management/SiteManagement';
@@ -21,19 +26,24 @@ export const App: React.FC = () => {
 
   return (
     <BrowserRouter basename={basename}>
-      <Routes>
-        <Route path="/" element={<Homepage />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/messageboard" element={<MessageBoard />} />
-        <Route path="/my-tasks" element={<UserDashboard />} />
-        <Route path="/beheer" element={<SiteManagement />} />
-        <Route path="/beheer/projecten" element={<ProjectManagement />} />
-        <Route path="/beheer/meldingen" element={<Announcements />} />
-        <Route path="/beheer/gebruikers" element={<UserManagement />} />
-        <Route path="/beheer/paginas" element={<PageManagement />} />
-        <Route path={`/${slug}`} element={<Projects />} />
-        <Route path={`/${slug}/:slug`} element={<ProjectDetail />} />
-      </Routes>
+      <SitePagesProvider>
+        <Routes>
+          <Route path="/" element={<Homepage />} />
+          <Route path="/about" element={<PageGate pageKey="about"><About /></PageGate>} />
+          <Route path="/help" element={<PageGate pageKey="help"><Help /></PageGate>} />
+          <Route path="/institutions" element={<PageGate pageKey="institutions"><Institutions /></PageGate>} />
+          <Route path="/messageboard" element={<PageGate pageKey="forum"><MessageBoard /></PageGate>} />
+          <Route path="/contact" element={<PageGate pageKey="contact"><Contact /></PageGate>} />
+          <Route path="/my-tasks" element={<UserDashboard />} />
+          <Route path="/beheer" element={<SiteManagement />} />
+          <Route path="/beheer/projecten" element={<ProjectManagement />} />
+          <Route path="/beheer/meldingen" element={<Announcements />} />
+          <Route path="/beheer/gebruikers" element={<UserManagement />} />
+          <Route path="/beheer/paginas" element={<PageManagement />} />
+          <Route path={`/${slug}`} element={<Projects />} />
+          <Route path={`/${slug}/:slug`} element={<ProjectDetail />} />
+        </Routes>
+      </SitePagesProvider>
     </BrowserRouter>
   );
 };

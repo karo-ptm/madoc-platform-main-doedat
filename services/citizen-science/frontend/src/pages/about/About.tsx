@@ -1,9 +1,14 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import ReactMarkdown from 'react-markdown';
 import { CsPage } from '../../components/CsPage';
+import { useSitePages } from '../../contexts/SitePagesContext';
 
 export const About: React.FC = () => {
-  const { t } = useTranslation('citizen-science');
+  const { t, i18n } = useTranslation('citizen-science');
+  const { getContent } = useSitePages();
+
+  const dbContent = getContent('about', i18n.language);
 
   const section1Paragraphs: string[] = [
     t('about_section1_p1'),
@@ -23,10 +28,16 @@ export const About: React.FC = () => {
           <hr className="mb-8" />
 
           <section>
-            <h2>{t('about_section1_title')}</h2>
-            {section1Paragraphs.map((paragraph, index) => (
-              <p key={index} className="text-base leading-relaxed text-gray-800 mb-5 last:mb-0">{paragraph}</p>
-            ))}
+            {dbContent ? (
+              <ReactMarkdown>{dbContent}</ReactMarkdown>
+            ) : (
+              <>
+                <h2>{t('about_section1_title')}</h2>
+                {section1Paragraphs.map((paragraph, index) => (
+                  <p key={index} className="text-base leading-relaxed text-gray-800 mb-5 last:mb-0">{paragraph}</p>
+                ))}
+              </>
+            )}
           </section>
 
         </div>

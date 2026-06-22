@@ -10,6 +10,8 @@ import { PersonIcon } from '../../icons/PersonIcon';
 import { citizenScienceConfig } from '../../citizen-science-config';
 import { getSiteSlug } from '../../api/slug';
 import { forumApi } from '../../api/cs-api';
+import { useSitePages } from '../../contexts/SitePagesContext';
+import { SITE_PAGE_NAV } from '../../site-pages-nav-config';
 
 const LANGUAGES = citizenScienceConfig.supportedLanguages;
 
@@ -29,6 +31,7 @@ export const Navbar: React.FC = () => {
   const user = useUser();
   const siteSlug = getSiteSlug();
   const location = useLocation();
+  const { pages } = useSitePages();
   const showAdmin = !!user && user.scope.includes('site.admin');
   // Let op: reviewer-rol (site_role/role) is niet beschikbaar in het JWT, enkel scope.
   // De site.admin-scope alleen volstaat al om de review-link te tonen (zelfde als showAdmin).
@@ -109,32 +112,29 @@ export const Navbar: React.FC = () => {
             </HrefLink>
           </li>
 
-          {user && (
-            <li>
-              <HrefLink
-                href="/messageboard"
-                className={navLinkClass(location.pathname.startsWith('/messageboard'))}
-                onClick={() => setMenuOpen(false)}
-              >
-                {t('nav_messageboard')}
-                {newMsgCount > 0 && (
-                  <span className="inline-block bg-[var(--cs-accent)] text-white rounded-[10px] px-[6px] py-[1px] text-[0.7rem] font-bold ml-[5px] align-middle leading-[1.4]">
-                    {newMsgCount}
-                  </span>
-                )}
-              </HrefLink>
-            </li>
-          )}
+          {pages.map(page => {
+            const nav = SITE_PAGE_NAV[page.page_key];
+            if (!page.is_active || (nav.requiresLogin && !user)) {
+              return null;
+            }
 
-          <li>
-            <HrefLink
-              href="/about"
-              className={navLinkClass(location.pathname.startsWith('/about'))}
-              onClick={() => setMenuOpen(false)}
-            >
-              {t('nav_about')}
-            </HrefLink>
-          </li>
+            return (
+              <li key={page.page_key}>
+                <HrefLink
+                  href={nav.href}
+                  className={navLinkClass(location.pathname.startsWith(nav.href))}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {t(nav.labelKey)}
+                  {page.page_key === 'forum' && newMsgCount > 0 && (
+                    <span className="inline-block bg-[var(--cs-accent)] text-white rounded-[10px] px-[6px] py-[1px] text-[0.7rem] font-bold ml-[5px] align-middle leading-[1.4]">
+                      {newMsgCount}
+                    </span>
+                  )}
+                </HrefLink>
+              </li>
+            );
+          })}
 
           {/* Language switcher */}
           <li className="relative max-[768px]:border-t max-[768px]:border-[#f0f0f0] max-[768px]:w-full">
