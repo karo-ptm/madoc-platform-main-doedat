@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useProjectList } from '../../hooks/use-project-list';
 import { CsPage } from '../../components/CsPage';
 import { ProjectCard } from '../../components/projectcard/ProjectCard';
+import { AnnouncementBanner } from '../../components/announcements/AnnouncementBanner';
 import { citizenScienceConfig } from '../../citizen-science-config';
 
 export const Homepage: React.FC = () => {
@@ -47,6 +48,10 @@ export const Homepage: React.FC = () => {
             {t('hero_bg_credit', citizenScienceConfig.heroBgCredit)}
           </span>
         </header>
+
+        <div className="cs-container">
+          <AnnouncementBanner target="homepage" />
+        </div>
 
         <main className="py-10">
            <div className="cs-container">

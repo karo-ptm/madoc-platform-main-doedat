@@ -7,6 +7,7 @@ import { useRouteContext } from '../../hooks/use-route-context';
 import { madocClient } from '../../api/madoc-client';
 import { LocaleString } from '../../components/LocaleString';
 import { CsPage } from '../../components/CsPage';
+import { AnnouncementBanner } from '../../components/announcements/AnnouncementBanner';
 import { citizenScienceConfig } from '../../citizen-science-config';
 
 export const ProjectDetail: React.FC = () => {
@@ -121,6 +122,8 @@ export const ProjectDetail: React.FC = () => {
             </div>
 
           </div>
+
+          <AnnouncementBanner target="project" projectSlug={project.slug} />
 
           {manifests.length > 0 && (
             <section className="mb-4">

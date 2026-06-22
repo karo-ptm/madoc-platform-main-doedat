@@ -105,3 +105,48 @@ export const contactApi = {
   send: (data: { name: string; email: string; message: string; website: string }) =>
     csFetch<void>(`/contact?slug=${getSiteSlug()}`, { method: 'POST', body: JSON.stringify(data) }),
 };
+
+export const ANNOUNCEMENT_TARGET_TYPES = ['homepage', 'projects', 'project'] as const;
+export type AnnouncementTargetType = (typeof ANNOUNCEMENT_TARGET_TYPES)[number];
+
+export type Announcement = {
+  id: string;
+  site_id: number;
+  title: string;
+  description: string;
+  target_type: AnnouncementTargetType;
+  target_project_slug: string | null;
+  is_active: boolean;
+  start_date: string | null;
+  end_date: string | null;
+  created_at: string;
+};
+
+export type AnnouncementInput = {
+  title: string;
+  description: string;
+  targetType: AnnouncementTargetType;
+  targetProjectSlug: string | null;
+  isActive: boolean;
+  startDate: string | null;
+  endDate: string | null;
+};
+
+export const announcementsApi = {
+  listAdmin: () => csFetch<{ announcements: Announcement[] }>('/announcements'),
+
+  listActive: (target: AnnouncementTargetType, projectSlug?: string) =>
+    csFetch<{ announcements: Announcement[] }>(
+      `/announcements/active?slug=${getSiteSlug()}&target=${target}${
+        projectSlug ? `&projectSlug=${encodeURIComponent(projectSlug)}` : ''
+      }`
+    ),
+
+  create: (data: AnnouncementInput) =>
+    csFetch<Announcement>('/announcements', { method: 'POST', body: JSON.stringify(data) }),
+
+  update: (id: Announcement['id'], data: AnnouncementInput) =>
+    csFetch<Announcement>(`/announcements/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+
+  remove: (id: Announcement['id']) => csFetch<void>(`/announcements/${id}`, { method: 'DELETE' }),
+};

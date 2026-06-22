@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { CsPage } from '../../components/CsPage';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { MessageForm, MessageFormData } from '../../components/messageform/MessageForm';
 import { useUser } from '../../hooks/use-current-user';
 import { useTranslation } from 'react-i18next';
@@ -33,6 +34,7 @@ export const MessageBoard: React.FC = () => {
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<'mine' | 'unread' | 'unanswered' | null>(null);
+  const [pendingDeleteTopicId, setPendingDeleteTopicId] = useState<string | null>(null);
 
   useEffect(() => {
     forumApi.listTopics().then(res => {
@@ -91,11 +93,13 @@ export const MessageBoard: React.FC = () => {
     });
   };
 
-  const handleDeleteTopic = (topicId: string) => {
-    if (!window.confirm(t('forum_confirm_delete'))) return;
+  const confirmDeleteTopic = () => {
+    if (pendingDeleteTopicId === null) return;
+    const topicId = pendingDeleteTopicId;
 
     forumApi.deleteTopic(topicId).then(() => {
       setTopics(prev => prev.filter(m => m.id !== topicId));
+      setPendingDeleteTopicId(null);
     });
   };
 
@@ -193,7 +197,7 @@ export const MessageBoard: React.FC = () => {
                     {user?.scope.includes('site.admin') && (
                       <button
                         className="bg-transparent border-none cursor-pointer text-gray-600 text-base px-1 flex items-center hover:text-[var(--cs-primary)] transition-colors duration-200"
-                        onClick={() => handleDeleteTopic(msg.id)}
+                        onClick={() => setPendingDeleteTopicId(msg.id)}
                         aria-label={t('forum_btn_delete')}
                         title={t('forum_btn_delete')}
                       >
@@ -240,6 +244,16 @@ export const MessageBoard: React.FC = () => {
             );
           })}
         </div>
+
+        {pendingDeleteTopicId !== null && (
+          <ConfirmDialog
+            message={t('forum_confirm_delete')}
+            confirmLabel={t('forum_btn_delete')}
+            cancelLabel={t('forum_btn_cancel')}
+            onConfirm={confirmDeleteTopic}
+            onCancel={() => setPendingDeleteTopicId(null)}
+          />
+        )}
       </div>
     </CsPage>
   );

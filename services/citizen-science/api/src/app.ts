@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 
 import {
+  ANNOUNCEMENT_TARGET_TYPES,
+  AnnouncementTargetType,
   CitizenScienceRepository,
   SITE_PAGE_CONTENT_KEYS,
   SITE_PAGE_KEYS,
@@ -20,6 +22,15 @@ type SetPageContentBody = { lang?: unknown; contentMd?: unknown };
 type SetContactEmailBody = { email?: unknown };
 type ContactSubmissionBody = { name?: unknown; email?: unknown; message?: unknown; website?: unknown };
 type SetPagesOrderBody = { order?: unknown };
+type AnnouncementBody = {
+  title?: unknown;
+  description?: unknown;
+  targetType?: unknown;
+  targetProjectSlug?: unknown;
+  isActive?: unknown;
+  startDate?: unknown;
+  endDate?: unknown;
+};
 
 function isSitePageKeyPermutation(value: unknown): value is SitePageKey[] {
   if (!Array.isArray(value) || value.length !== SITE_PAGE_KEYS.length) {
@@ -54,6 +65,63 @@ function isSitePageContentKey(value: unknown): value is SitePageContentKey {
 
 function isSitePageLang(value: unknown): value is SitePageLang {
   return typeof value === 'string' && (SITE_PAGE_LANGS as readonly string[]).includes(value);
+}
+
+function isAnnouncementTargetType(value: unknown): value is AnnouncementTargetType {
+  return typeof value === 'string' && (ANNOUNCEMENT_TARGET_TYPES as readonly string[]).includes(value);
+}
+
+function isIsoDateOrNull(value: unknown): value is string | null {
+  if (value === null || value === undefined) {
+    return true;
+  }
+  return typeof value === 'string' && !Number.isNaN(Date.parse(value));
+}
+
+function parseAnnouncementBody(
+  payload: AnnouncementBody | null
+): {
+  title: string;
+  description: string;
+  targetType: AnnouncementTargetType;
+  targetProjectSlug: string | null;
+  isActive: boolean;
+  startDate: string | null;
+  endDate: string | null;
+} | null {
+  if (
+    !payload ||
+    !isNonEmptyString(payload.title) ||
+    !isNonEmptyString(payload.description) ||
+    !isAnnouncementTargetType(payload.targetType) ||
+    typeof payload.isActive !== 'boolean' ||
+    !isIsoDateOrNull(payload.startDate ?? null) ||
+    !isIsoDateOrNull(payload.endDate ?? null)
+  ) {
+    return null;
+  }
+
+  if (payload.targetType === 'project' && !isNonEmptyString(payload.targetProjectSlug)) {
+    return null;
+  }
+
+  if (
+    isNonEmptyString(payload.startDate) &&
+    isNonEmptyString(payload.endDate) &&
+    Date.parse(payload.startDate) > Date.parse(payload.endDate)
+  ) {
+    return null;
+  }
+
+  return {
+    title: payload.title,
+    description: payload.description,
+    targetType: payload.targetType,
+    targetProjectSlug: payload.targetType === 'project' ? (payload.targetProjectSlug as string) : null,
+    isActive: payload.isActive,
+    startDate: (payload.startDate as string | null) ?? null,
+    endDate: (payload.endDate as string | null) ?? null,
+  };
 }
 
 export function createCitizenScienceApp(repository: CitizenScienceRepository): Hono {
@@ -315,6 +383,110 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
       });
     } catch {
       return c.text('Could not send the message, please try again later', 502);
+    }
+
+    return c.body(null, 204);
+  });
+
+  app.get('/api/citizen-science/announcements/active', async c => {
+    const siteId = await resolveSiteId(c);
+    if (siteId === null) {
+      return c.text('Could not resolve site', 400);
+    }
+
+    const targetType = c.req.query('target');
+    if (!isAnnouncementTargetType(targetType)) {
+      return c.text('target must be one of homepage, projects, project', 400);
+    }
+
+    const targetProjectSlug = c.req.query('projectSlug') ?? null;
+    if (targetType === 'project' && !targetProjectSlug) {
+      return c.text('projectSlug is required when target is project', 400);
+    }
+
+    const announcements = await repository.listActiveAnnouncements(
+      siteId,
+      targetType,
+      targetType === 'project' ? targetProjectSlug : null
+    );
+    return c.json({ announcements });
+  });
+
+  app.get('/api/citizen-science/announcements', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+    if (!identity.scope.includes('site.admin')) {
+      return c.text('Forbidden', 403);
+    }
+
+    const announcements = await repository.listAnnouncements(identity.siteId);
+    return c.json({ announcements });
+  });
+
+  app.post('/api/citizen-science/announcements', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+    if (!identity.scope.includes('site.admin')) {
+      return c.text('Forbidden', 403);
+    }
+
+    const payload = parseAnnouncementBody((await c.req.json().catch(() => null)) as AnnouncementBody | null);
+    if (!payload) {
+      return c.text('Invalid announcement payload', 400);
+    }
+
+    const announcement = await repository.createAnnouncement({ siteId: identity.siteId, ...payload });
+    return c.json(announcement, 201);
+  });
+
+  app.put('/api/citizen-science/announcements/:id', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+    if (!identity.scope.includes('site.admin')) {
+      return c.text('Forbidden', 403);
+    }
+
+    const id = Number(c.req.param('id'));
+    if (!Number.isInteger(id)) {
+      return c.notFound();
+    }
+
+    const payload = parseAnnouncementBody((await c.req.json().catch(() => null)) as AnnouncementBody | null);
+    if (!payload) {
+      return c.text('Invalid announcement payload', 400);
+    }
+
+    const announcement = await repository.updateAnnouncement(identity.siteId, id, payload);
+    if (!announcement) {
+      return c.notFound();
+    }
+
+    return c.json(announcement);
+  });
+
+  app.delete('/api/citizen-science/announcements/:id', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+    if (!identity.scope.includes('site.admin')) {
+      return c.text('Forbidden', 403);
+    }
+
+    const id = Number(c.req.param('id'));
+    if (!Number.isInteger(id)) {
+      return c.notFound();
+    }
+
+    const deleted = await repository.deleteAnnouncement(identity.siteId, id);
+    if (!deleted) {
+      return c.notFound();
     }
 
     return c.body(null, 204);

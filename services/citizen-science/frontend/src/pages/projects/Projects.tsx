@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useProjectList } from '../../hooks/use-project-list';
 import { CsPage } from '../../components/CsPage';
 import { ProjectCard } from '../../components/projectcard/ProjectCard';
+import { AnnouncementBanner } from '../../components/announcements/AnnouncementBanner';
 
 export const Projects: React.FC = () => {
   const { data: projectsResponse, status } = useProjectList();
@@ -22,6 +23,8 @@ export const Projects: React.FC = () => {
           </header>
 
           <hr className="mb-8" />
+
+          <AnnouncementBanner target="projects" />
 
           {isLoadingList && <p className="text-center py-5">{t('loading_projects')}</p>}
           {!isLoadingList && projects.length === 0 && (
