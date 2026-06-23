@@ -1,0 +1,148 @@
+import React, { useEffect, useRef, useState } from 'react';
+import OpenSeadragon from 'openseadragon';
+import { BoxSelectorState } from '../../../capture-model/types/selector-types';
+
+export interface OpenSeadragonViewerProps {
+  imageServiceId?: string;
+  height?: string;
+  canvasLabel?: string;
+  canvasIndex?: number;
+  totalCanvases?: number;
+  onPrevCanvas?: () => void;
+  onNextCanvas?: () => void;
+  /** When set, the viewer enters "draw a box" mode and reports the drawn region once. */
+  drawingSelector?: boolean;
+  onSelectorDrawn?: (state: BoxSelectorState) => void;
+  onCancelDrawing?: () => void;
+}
+
+const btnClass =
+  'bg-transparent text-white/90 border border-white/35 rounded px-2 py-[3px] text-[0.85rem] cursor-pointer leading-none transition-[background] duration-150 hover:bg-white/[0.18] hover:border-white/60 disabled:opacity-30 disabled:cursor-default';
+
+export function OpenSeadragonViewer({
+  imageServiceId,
+  height = '100%',
+  canvasLabel,
+  canvasIndex,
+  totalCanvases,
+  onPrevCanvas,
+  onNextCanvas,
+  drawingSelector,
+  onSelectorDrawn,
+  onCancelDrawing,
+}: OpenSeadragonViewerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const viewerRef = useRef<OpenSeadragon.Viewer | null>(null);
+  const [brightness, setBrightness] = useState(100);
+  const [rotation, setRotation] = useState(0);
+
+  useEffect(() => {
+    if (!containerRef.current || !imageServiceId) return;
+
+    const viewer = OpenSeadragon({
+      element: containerRef.current,
+      tileSources: `${imageServiceId.replace(/\/$/, '')}/info.json`,
+      showNavigationControl: false,
+      gestureSettingsMouse: { clickToZoom: false },
+    });
+    viewerRef.current = viewer;
+
+    return () => {
+      viewer.destroy();
+      viewerRef.current = null;
+    };
+  }, [imageServiceId]);
+
+  useEffect(() => {
+    viewerRef.current?.viewport.setRotation(rotation);
+  }, [rotation]);
+
+  useEffect(() => {
+    const canvasEl = containerRef.current?.querySelector('canvas') as HTMLCanvasElement | null;
+    if (canvasEl) canvasEl.style.filter = `brightness(${brightness}%)`;
+  }, [brightness]);
+
+  // Box-selector drag-to-draw, active only while `drawingSelector` is true.
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || !drawingSelector) return;
+
+    let start: OpenSeadragon.Point | null = null;
+    let overlayEl: HTMLDivElement | null = null;
+
+    const tracker = new OpenSeadragon.MouseTracker({
+      element: viewer.canvas,
+      pressHandler: evt => {
+        start = viewer.viewport.viewerElementToImageCoordinates(evt.position);
+        overlayEl = document.createElement('div');
+        overlayEl.style.position = 'absolute';
+        overlayEl.style.border = '2px solid #ffb703';
+        overlayEl.style.background = 'rgba(255,183,3,0.2)';
+        viewer.addOverlay(overlayEl, new OpenSeadragon.Rect(start.x, start.y, 0, 0));
+      },
+      dragHandler: evt => {
+        if (!start || !overlayEl) return;
+        const current = viewer.viewport.viewerElementToImageCoordinates(evt.position);
+        const rect = new OpenSeadragon.Rect(
+          Math.min(start.x, current.x),
+          Math.min(start.y, current.y),
+          Math.abs(current.x - start.x),
+          Math.abs(current.y - start.y)
+        );
+        viewer.updateOverlay(overlayEl, rect);
+      },
+      releaseHandler: evt => {
+        if (!start || !overlayEl) return;
+        const end = viewer.viewport.viewerElementToImageCoordinates(evt.position);
+        const state: BoxSelectorState = {
+          x: Math.round(Math.min(start.x, end.x)),
+          y: Math.round(Math.min(start.y, end.y)),
+          width: Math.round(Math.abs(end.x - start.x)),
+          height: Math.round(Math.abs(end.y - start.y)),
+        };
+        viewer.removeOverlay(overlayEl);
+        start = null;
+        overlayEl = null;
+        if (state.width > 2 && state.height > 2) {
+          onSelectorDrawn?.(state);
+        }
+      },
+    });
+
+    return () => {
+      tracker.destroy();
+      if (overlayEl) viewer.removeOverlay(overlayEl);
+    };
+  }, [drawingSelector, onSelectorDrawn]);
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex items-center h-[40px] px-3 bg-[var(--cs-primary)] flex-shrink-0 select-none gap-[6px]">
+        <div className="flex items-center gap-[6px] flex-1">
+          <button className={btnClass} onClick={onPrevCanvas} disabled={!onPrevCanvas}>←</button>
+          <span className="text-white/85 text-[0.8rem] whitespace-nowrap truncate max-w-[160px]">
+            {totalCanvases ? `${(canvasIndex ?? 0) + 1} / ${totalCanvases}` : canvasLabel}
+          </span>
+          <button className={btnClass} onClick={onNextCanvas} disabled={!onNextCanvas}>→</button>
+        </div>
+        <div className="flex items-center gap-2">
+          <button className={btnClass} onClick={() => setRotation(r => r - 90)} aria-label="Roteer links">⟲</button>
+          <button className={btnClass} onClick={() => setRotation(r => r + 90)} aria-label="Roteer rechts">⟳</button>
+          <input
+            type="range"
+            min={50}
+            max={150}
+            value={brightness}
+            onChange={e => setBrightness(Number(e.target.value))}
+            aria-label="Helderheid"
+            className="w-[80px]"
+          />
+        </div>
+        {drawingSelector && (
+          <button className={btnClass} onClick={onCancelDrawing}>Annuleer</button>
+        )}
+      </div>
+      <div ref={containerRef} style={{ height }} className="flex-1 bg-[#1e1e1e]" />
+    </div>
+  );
+}

@@ -7,6 +7,7 @@ import { PageGate } from './components/PageGate';
 import { Homepage } from './pages/homepage/Homepage';
 import { Projects } from './pages/projects/Projects';
 import { ProjectDetail } from './pages/project-detail/ProjectDetail';
+import { AnnotatePage } from './pages/annotate/AnnotatePage';
 import { About } from './pages/about/About';
 import { Help } from './pages/help/Help';
 import { Institutions } from './pages/institutions/Institutions';
@@ -42,6 +43,7 @@ export const App: React.FC = () => {
           <Route path="/beheer/paginas" element={<PageManagement />} />
           <Route path={`/${slug}`} element={<Projects />} />
           <Route path={`/${slug}/:slug`} element={<ProjectDetail />} />
+          <Route path={`/${slug}/:slug/manifests/:manifestId/annotate`} element={<AnnotatePage />} />
         </Routes>
       </SitePagesProvider>
     </BrowserRouter>

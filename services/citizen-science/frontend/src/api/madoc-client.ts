@@ -44,9 +44,19 @@ export const madocClient = {
     publicRequest<any>(`/collections/${id}`, query),
   getSiteCanvas: (id: number, query?: Record<string, unknown>) => publicRequest<any>(`/canvases/${id}`, query),
   getUserDetails: () => publicRequest<any>('/me'),
+  getManifestStructure: (id: number) => publicRequest<{ items: any[] }>(`/manifests/${id}/structure`),
 
   // -- gated /api/madoc + /api/tasks (gateway auth_request) --
   getProject: (id: string | number) => request<any>(`/api/madoc/projects/${id}`),
+  // Ensures the capture model for this claim's target (manifest/canvas) exists — creating it
+  // by cloning the project's base model if needed — and returns its id. A plain model lookup
+  // (GET .../models/:subject) only finds models that were already derived, which for a
+  // manifest-level claim never happens until prepare-claim or claim has run at least once.
+  prepareClaim: (projectId: string | number, claim: Record<string, unknown>) =>
+    request<{ model: { id: string; label: string }; claim: any }>(`/api/madoc/projects/${projectId}/prepare-claim`, {
+      method: 'POST',
+      body: claim,
+    }),
   createResourceClaim: (projectId: string | number, claim: Record<string, unknown>) =>
     request<{ claim: any }>(`/api/madoc/projects/${projectId}/claim`, { method: 'POST', body: claim }),
   randomlyAssignedManifest: (projectId: string | number, body: { collectionId?: number } = {}) =>
