@@ -4,6 +4,7 @@ import { useProjectList } from '../../hooks/use-project-list';
 import { CsPage } from '../../components/CsPage';
 import { ProjectCard } from '../../components/projectcard/ProjectCard';
 import { AnnouncementBanner } from '../../components/announcements/AnnouncementBanner';
+import { ArrowDownIcon } from '../../icons/ArrowDownIcon';
 import { citizenScienceConfig } from '../../citizen-science-config';
 
 export const Homepage: React.FC = () => {
@@ -36,8 +37,8 @@ export const Homepage: React.FC = () => {
             <h1 className="text-[38px] font-light leading-tight mb-5 text-white mt-0" dangerouslySetInnerHTML={{ __html: t('hero_title') }} />
             <p className="text-[20px] text-white/90 max-w-[650px] mb-8 leading-[1.5]" dangerouslySetInnerHTML={{ __html: t('hero_lead') }} />
             <div className="flex gap-4 items-center">
-              <button className="bg-[var(--cs-secondary)] text-white border-none px-6 py-2.5 rounded-full font-medium cursor-pointer text-base no-underline">
-                {t('btn_active')}
+              <button className="inline-flex items-center gap-1 bg-[var(--cs-secondary)] text-white border-none px-6 py-2.5 rounded-full font-medium cursor-pointer text-base no-underline">
+                {t('btn_active')} <ArrowDownIcon aria-hidden="true" />
               </button>
               <button className="bg-transparent text-white border border-white/60 px-6 py-2.5 rounded-full font-medium cursor-pointer text-base no-underline">
                 {t('btn_read_more')}

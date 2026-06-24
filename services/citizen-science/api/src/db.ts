@@ -43,6 +43,7 @@ export type SitePage = {
   is_active: boolean;
   content: Partial<Record<SitePageLang, string>>;
   contact_email: string | null;
+  show_contact_form: boolean;
   sort_order: number;
   //editable: boolean;
   updated_at: Date;
@@ -63,6 +64,41 @@ export type Announcement = {
   end_date: Date | null;
   created_at: Date;
 };
+
+export type Institution = {
+  id: number;
+  site_id: number;
+  slug: string;
+  name: Partial<Record<SitePageLang, string>>;
+  description: Partial<Record<SitePageLang, string>>;
+  email: string | null;
+  phone: string | null;
+  website: string | null;
+  logo: string | null;
+  is_active: boolean;
+  sort_order: number;
+  created_at: Date;
+  updated_at: Date;
+};
+
+export type InstitutionInput = {
+  name: Partial<Record<SitePageLang, string>>;
+  description: Partial<Record<SitePageLang, string>>;
+  email: string | null;
+  phone: string | null;
+  website: string | null;
+  logo: string | null;
+  isActive: boolean;
+};
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 export class CitizenScienceRepository {
   private readonly pool: Pool;
@@ -186,6 +222,10 @@ export class CitizenScienceRepository {
       `);
 
       await client.query(`
+        ALTER TABLE ${this.table('site_pages')} ADD COLUMN IF NOT EXISTS show_contact_form BOOLEAN NOT NULL DEFAULT TRUE
+      `);
+
+      await client.query(`
         CREATE TABLE IF NOT EXISTS ${this.table('announcements')} (
           id BIGSERIAL PRIMARY KEY,
           site_id INTEGER NOT NULL,
@@ -203,6 +243,34 @@ export class CitizenScienceRepository {
       await client.query(`
         CREATE INDEX IF NOT EXISTS announcements_site_target_idx
         ON ${this.table('announcements')} (site_id, target_type, target_project_slug)
+      `);
+
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS ${this.table('institutions')} (
+          id BIGSERIAL PRIMARY KEY,
+          site_id INTEGER NOT NULL,
+          slug TEXT NOT NULL,
+          name JSONB NOT NULL DEFAULT '{}'::jsonb,
+          description JSONB NOT NULL DEFAULT '{}'::jsonb,
+          email TEXT,
+          phone TEXT,
+          website TEXT,
+          logo TEXT,
+          is_active BOOLEAN NOT NULL DEFAULT TRUE,
+          sort_order INTEGER NOT NULL DEFAULT 0,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+
+      await client.query(`
+        CREATE UNIQUE INDEX IF NOT EXISTS institutions_site_slug_idx
+        ON ${this.table('institutions')} (site_id, slug)
+      `);
+
+      await client.query(`
+        CREATE INDEX IF NOT EXISTS institutions_site_order_idx
+        ON ${this.table('institutions')} (site_id, sort_order)
       `);
 
       await client.query('COMMIT');
@@ -382,6 +450,7 @@ export class CitizenScienceRepository {
         is_active: true,
         content: {},
         contact_email: null,
+        show_contact_form: true,
         sort_order: defaultIndex,
         updated_at: new Date(),
       };
@@ -461,6 +530,18 @@ export class CitizenScienceRepository {
       SET contact_email = EXCLUDED.contact_email, updated_at = NOW()
     `,
       [siteId, email]
+    );
+  }
+
+  async setShowContactForm(siteId: number, showForm: boolean): Promise<void> {
+    await this.pool.query(
+      `
+      INSERT INTO ${this.table('site_pages')} (site_id, page_key, show_contact_form)
+      VALUES ($1, 'contact', $2)
+      ON CONFLICT (site_id, page_key) DO UPDATE
+      SET show_contact_form = EXCLUDED.show_contact_form, updated_at = NOW()
+    `,
+      [siteId, showForm]
     );
   }
 
@@ -585,5 +666,149 @@ export class CitizenScienceRepository {
     );
 
     return (result.rowCount ?? 0) > 0;
+  }
+
+  async listInstitutions(siteId: number): Promise<Institution[]> {
+    const result = await this.pool.query<Institution>(
+      `SELECT * FROM ${this.table('institutions')} WHERE site_id = $1 ORDER BY sort_order ASC, id ASC`,
+      [siteId]
+    );
+
+    return result.rows;
+  }
+
+  async listActiveInstitutions(siteId: number): Promise<Institution[]> {
+    const result = await this.pool.query<Institution>(
+      `SELECT * FROM ${this.table('institutions')} WHERE site_id = $1 AND is_active = TRUE ORDER BY sort_order ASC, id ASC`,
+      [siteId]
+    );
+
+    return result.rows;
+  }
+
+  async getActiveInstitutionBySlug(siteId: number, slug: string): Promise<Institution | null> {
+    const result = await this.pool.query<Institution>(
+      `SELECT * FROM ${this.table('institutions')} WHERE site_id = $1 AND slug = $2 AND is_active = TRUE`,
+      [siteId, slug]
+    );
+
+    return result.rows[0] ?? null;
+  }
+
+  private async uniqueInstitutionSlug(siteId: number, baseName: string, excludeId: number | null): Promise<string> {
+    const base = slugify(baseName) || 'instituut';
+    let candidate = base;
+    let suffix = 2;
+
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const result = await this.pool.query(
+        `SELECT id FROM ${this.table('institutions')} WHERE site_id = $1 AND slug = $2 AND id <> $3`,
+        [siteId, candidate, excludeId ?? 0]
+      );
+
+      if (result.rows.length === 0) {
+        return candidate;
+      }
+
+      candidate = `${base}-${suffix}`;
+      suffix += 1;
+    }
+  }
+
+  async createInstitution(siteId: number, input: InstitutionInput): Promise<Institution> {
+    const baseName = input.name.nl || input.name.en || input.name.fr || input.name.de || 'instituut';
+    const slug = await this.uniqueInstitutionSlug(siteId, baseName, null);
+
+    const result = await this.pool.query<Institution>(
+      `
+      INSERT INTO ${this.table('institutions')} (
+        site_id, slug, name, description, email, phone, website, logo, is_active
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      RETURNING *
+    `,
+      [
+        siteId,
+        slug,
+        JSON.stringify(input.name),
+        JSON.stringify(input.description),
+        input.email,
+        input.phone,
+        input.website,
+        input.logo,
+        input.isActive,
+      ]
+    );
+
+    return result.rows[0];
+  }
+
+  async updateInstitution(siteId: number, id: number, input: InstitutionInput): Promise<Institution | null> {
+    const existing = await this.pool.query<Institution>(
+      `SELECT * FROM ${this.table('institutions')} WHERE id = $1 AND site_id = $2`,
+      [id, siteId]
+    );
+
+    if (existing.rows.length === 0) {
+      return null;
+    }
+
+    const baseName = input.name.nl || input.name.en || input.name.fr || input.name.de || 'instituut';
+    const slug = await this.uniqueInstitutionSlug(siteId, baseName, id);
+
+    const result = await this.pool.query<Institution>(
+      `
+      UPDATE ${this.table('institutions')}
+      SET slug = $3, name = $4, description = $5, email = $6, phone = $7, website = $8, logo = $9,
+          is_active = $10, updated_at = NOW()
+      WHERE id = $1 AND site_id = $2
+      RETURNING *
+    `,
+      [
+        id,
+        siteId,
+        slug,
+        JSON.stringify(input.name),
+        JSON.stringify(input.description),
+        input.email,
+        input.phone,
+        input.website,
+        input.logo,
+        input.isActive,
+      ]
+    );
+
+    return result.rows[0] ?? null;
+  }
+
+  async deleteInstitution(siteId: number, id: number): Promise<boolean> {
+    const result = await this.pool.query(
+      `DELETE FROM ${this.table('institutions')} WHERE id = $1 AND site_id = $2`,
+      [id, siteId]
+    );
+
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async setInstitutionsOrder(siteId: number, orderedIds: number[]): Promise<void> {
+    const client = await this.pool.connect();
+
+    try {
+      await client.query('BEGIN');
+
+      for (let i = 0; i < orderedIds.length; i++) {
+        await client.query(
+          `UPDATE ${this.table('institutions')} SET sort_order = $3, updated_at = NOW() WHERE id = $1 AND site_id = $2`,
+          [orderedIds[i], siteId, i]
+        );
+      }
+
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 }

@@ -6,6 +6,7 @@ import { CsPage } from '../../components/CsPage';
 import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { TrashIcon } from '../../icons/TrashIcon';
+import { ArrowLeftIcon } from '../../icons/ArrowLeftIcon';
 import { announcementsApi, Announcement, AnnouncementInput, AnnouncementTargetType } from '../../api/cs-api';
 import { useProjectList } from '../../hooks/use-project-list';
 
@@ -96,8 +97,8 @@ export const Announcements: React.FC = () => {
     <CsPage>
       <div className="cs-main-wrapper pt-10 pb-16">
         <div className="cs-container">
-          <HrefLink href="/beheer" className="text-[var(--cs-primary)] no-underline font-medium hover:underline">
-            {t('sm_back_to_hub')}
+          <HrefLink href="/beheer" className="inline-flex items-center gap-1 text-[var(--cs-primary)] no-underline font-medium hover:underline">
+            <ArrowLeftIcon aria-hidden="true" /> {t('sm_back_to_hub')}
           </HrefLink>
 
           <div className="flex items-center justify-between mt-4 mb-6">

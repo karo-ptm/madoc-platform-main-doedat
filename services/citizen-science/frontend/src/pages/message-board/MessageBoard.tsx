@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { forumApi, ForumTopicWithReplyCount, ForumReply } from '../../api/cs-api';
 import { TrashIcon } from '../../icons/TrashIcon';
 import { ChevronIcon } from '../../icons/ChevronIcon';
+import { ArrowRightIcon } from '../../icons/ArrowRightIcon';
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' });
@@ -129,12 +130,13 @@ export const MessageBoard: React.FC = () => {
   return (
     <CsPage>
       <div className="max-w-[800px] mx-auto px-5 pt-10 pb-16">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-[32px] text-[var(--cs-primary)] m-0">{t('forum_title')}</h1>
+        <header className="flex justify-between items-center mb-4">
+          <h1 className="text-4xl text-[var(--cs-primary)] m-0">{t('forum_title')}</h1>
           <button className={btnPrimary} onClick={() => setShowNewForm(v => !v)}>
             {showNewForm ? t('forum_btn_cancel') : t('forum_btn_new_message')}
           </button>
-        </div>
+        </header>
+
 
         <input
           className={`${inputClass} w-full mb-5 box-border`}
@@ -210,8 +212,8 @@ export const MessageBoard: React.FC = () => {
                 <p className="text-[0.9rem] text-[#555] leading-[1.4] my-1 mb-[6px] line-clamp-2">{msg.body}</p>
 
                 {msg.task_url && (
-                  <a href={msg.task_url} className="inline-block text-[0.85rem] text-[var(--cs-primary)] no-underline mb-1 hover:underline" target="_blank" rel="noopener noreferrer">
-                    {t('forum_view_task')}
+                  <a href={msg.task_url} className="inline-flex items-center gap-1 text-[0.85rem] text-[var(--cs-primary)] no-underline mb-1 hover:underline" target="_blank" rel="noopener noreferrer">
+                    {t('forum_view_task')} <ArrowRightIcon aria-hidden="true" />
                   </a>
                 )}
 

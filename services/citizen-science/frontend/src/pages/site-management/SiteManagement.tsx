@@ -18,6 +18,7 @@ const TILES: Tile[] = [
   { href: '/beheer/meldingen', titleKey: 'sm_tile_announcements_title', descKey: 'sm_tile_announcements_desc' },
   { href: '/beheer/gebruikers', titleKey: 'sm_tile_users_title', descKey: 'sm_tile_users_desc' },
   { href: '/beheer/paginas', titleKey: 'sm_tile_pages_title', descKey: 'sm_tile_pages_desc' },
+  { href: '/beheer/instituten', titleKey: 'sm_tile_institutions_title', descKey: 'sm_tile_institutions_desc' },
 ];
 
 export const SiteManagement: React.FC = () => {

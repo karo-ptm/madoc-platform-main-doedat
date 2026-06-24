@@ -4,6 +4,7 @@ import {
   ANNOUNCEMENT_TARGET_TYPES,
   AnnouncementTargetType,
   CitizenScienceRepository,
+  InstitutionInput,
   SITE_PAGE_CONTENT_KEYS,
   SITE_PAGE_KEYS,
   SITE_PAGE_LANGS,
@@ -20,6 +21,7 @@ type CreateReplyBody = { body?: unknown };
 type SetPageActiveBody = { isActive?: unknown };
 type SetPageContentBody = { lang?: unknown; contentMd?: unknown };
 type SetContactEmailBody = { email?: unknown };
+type SetShowContactFormBody = { showForm?: unknown };
 type ContactSubmissionBody = { name?: unknown; email?: unknown; message?: unknown; website?: unknown };
 type SetPagesOrderBody = { order?: unknown };
 type AnnouncementBody = {
@@ -31,6 +33,18 @@ type AnnouncementBody = {
   startDate?: unknown;
   endDate?: unknown;
 };
+type InstitutionBody = {
+  name?: unknown;
+  description?: unknown;
+  email?: unknown;
+  phone?: unknown;
+  website?: unknown;
+  logo?: unknown;
+  isActive?: unknown;
+};
+type SetInstitutionsOrderBody = { order?: unknown };
+
+const MAX_LOGO_LENGTH = 3_000_000;
 
 function isSitePageKeyPermutation(value: unknown): value is SitePageKey[] {
   if (!Array.isArray(value) || value.length !== SITE_PAGE_KEYS.length) {
@@ -76,6 +90,71 @@ function isIsoDateOrNull(value: unknown): value is string | null {
     return true;
   }
   return typeof value === 'string' && !Number.isNaN(Date.parse(value));
+}
+
+function isOptionalString(value: unknown): value is string | null | undefined {
+  return value === null || value === undefined || typeof value === 'string';
+}
+
+function isMultilingualText(value: unknown, requireFilled: boolean): value is Partial<Record<SitePageLang, string>> {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const record = value as Record<string, unknown>;
+  for (const lang of SITE_PAGE_LANGS) {
+    const entry = record[lang];
+    if (entry === undefined) {
+      if (requireFilled) {
+        return false;
+      }
+      continue;
+    }
+    if (typeof entry !== 'string') {
+      return false;
+    }
+    if (requireFilled && entry.trim().length === 0) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function isValidLogo(value: unknown): value is string | null {
+  if (value === null || value === undefined) {
+    return true;
+  }
+  return typeof value === 'string' && value.startsWith('data:image/') && value.length <= MAX_LOGO_LENGTH;
+}
+
+function parseInstitutionBody(payload: InstitutionBody | null): InstitutionInput | null {
+  if (
+    !payload ||
+    !isMultilingualText(payload.name, true) ||
+    !isMultilingualText(payload.description, false) ||
+    !isOptionalString(payload.email) ||
+    !isOptionalString(payload.phone) ||
+    !isOptionalString(payload.website) ||
+    !isValidLogo(payload.logo) ||
+    typeof payload.isActive !== 'boolean'
+  ) {
+    return null;
+  }
+
+  if (isOptionalString(payload.email) && payload.email && !isEmailLike(payload.email)) {
+    return null;
+  }
+
+  return {
+    name: payload.name,
+    description: payload.description,
+    email: payload.email || null,
+    phone: payload.phone || null,
+    website: payload.website || null,
+    logo: payload.logo ?? null,
+    isActive: payload.isActive,
+  };
 }
 
 function parseAnnouncementBody(
@@ -350,6 +429,25 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
     return c.body(null, 204);
   });
 
+  app.put('/api/citizen-science/site-pages/contact/show-form', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+
+    if (!identity.scope.includes('site.admin')) {
+      return c.text('Forbidden', 403);
+    }
+
+    const payload = (await c.req.json().catch(() => null)) as SetShowContactFormBody | null;
+    if (!payload || typeof payload.showForm !== 'boolean') {
+      return c.text('showForm must be a boolean', 400);
+    }
+
+    await repository.setShowContactForm(identity.siteId, payload.showForm);
+    return c.body(null, 204);
+  });
+
   app.post('/api/citizen-science/contact', async c => {
     const siteId = await resolveSiteId(c);
     if (siteId === null) {
@@ -485,6 +583,128 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
     }
 
     const deleted = await repository.deleteAnnouncement(identity.siteId, id);
+    if (!deleted) {
+      return c.notFound();
+    }
+
+    return c.body(null, 204);
+  });
+
+  app.get('/api/citizen-science/institutions/active', async c => {
+    const siteId = await resolveSiteId(c);
+    if (siteId === null) {
+      return c.text('Could not resolve site', 400);
+    }
+
+    const institutions = await repository.listActiveInstitutions(siteId);
+    return c.json({ institutions });
+  });
+
+  app.get('/api/citizen-science/institutions/active/:slug', async c => {
+    const siteId = await resolveSiteId(c);
+    if (siteId === null) {
+      return c.text('Could not resolve site', 400);
+    }
+
+    const institution = await repository.getActiveInstitutionBySlug(siteId, c.req.param('slug'));
+    if (!institution) {
+      return c.notFound();
+    }
+
+    return c.json(institution);
+  });
+
+  app.get('/api/citizen-science/institutions', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+    if (!identity.scope.includes('site.admin')) {
+      return c.text('Forbidden', 403);
+    }
+
+    const institutions = await repository.listInstitutions(identity.siteId);
+    return c.json({ institutions });
+  });
+
+  app.post('/api/citizen-science/institutions', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+    if (!identity.scope.includes('site.admin')) {
+      return c.text('Forbidden', 403);
+    }
+
+    const payload = parseInstitutionBody((await c.req.json().catch(() => null)) as InstitutionBody | null);
+    if (!payload) {
+      return c.text('Invalid institution payload', 400);
+    }
+
+    const institution = await repository.createInstitution(identity.siteId, payload);
+    return c.json(institution, 201);
+  });
+
+  app.put('/api/citizen-science/institutions/order', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+    if (!identity.scope.includes('site.admin')) {
+      return c.text('Forbidden', 403);
+    }
+
+    const payload = (await c.req.json().catch(() => null)) as SetInstitutionsOrderBody | null;
+    if (!payload || !Array.isArray(payload.order) || !payload.order.every(id => Number.isInteger(id))) {
+      return c.text('order must be an array of institution ids', 400);
+    }
+
+    await repository.setInstitutionsOrder(identity.siteId, payload.order as number[]);
+    return c.body(null, 204);
+  });
+
+  app.put('/api/citizen-science/institutions/:id', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+    if (!identity.scope.includes('site.admin')) {
+      return c.text('Forbidden', 403);
+    }
+
+    const id = Number(c.req.param('id'));
+    if (!Number.isInteger(id)) {
+      return c.notFound();
+    }
+
+    const payload = parseInstitutionBody((await c.req.json().catch(() => null)) as InstitutionBody | null);
+    if (!payload) {
+      return c.text('Invalid institution payload', 400);
+    }
+
+    const institution = await repository.updateInstitution(identity.siteId, id, payload);
+    if (!institution) {
+      return c.notFound();
+    }
+
+    return c.json(institution);
+  });
+
+  app.delete('/api/citizen-science/institutions/:id', async c => {
+    const identity = requestMadocUserIdentity(c);
+    if (!identity) {
+      return c.text('Unauthorized', 401);
+    }
+    if (!identity.scope.includes('site.admin')) {
+      return c.text('Forbidden', 403);
+    }
+
+    const id = Number(c.req.param('id'));
+    if (!Number.isInteger(id)) {
+      return c.notFound();
+    }
+
+    const deleted = await repository.deleteInstitution(identity.siteId, id);
     if (!deleted) {
       return c.notFound();
     }

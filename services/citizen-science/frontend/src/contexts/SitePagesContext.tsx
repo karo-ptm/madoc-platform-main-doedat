@@ -9,6 +9,7 @@ const DEFAULT_PAGES: SitePage[] = SITE_PAGE_KEYS.map((key, sortOrder) => ({
   is_active: true,
   content: {},
   contact_email: null,
+  show_contact_form: true,
   sort_order: sortOrder,
   updated_at: '',
 }));

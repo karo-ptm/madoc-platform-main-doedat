@@ -6,6 +6,7 @@ import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { PencilIcon } from '../../icons/PencilIcon';
 import { ArrowUpIcon } from '../../icons/ArrowUpIcon';
 import { ArrowDownIcon } from '../../icons/ArrowDownIcon';
+import { ArrowLeftIcon } from '../../icons/ArrowLeftIcon';
 import { citizenScienceConfig } from '../../citizen-science-config';
 import { sitePagesApi, SitePage, SitePageKey, SitePageLang } from '../../api/cs-api';
 import { useSitePages } from '../../contexts/SitePagesContext';
@@ -21,7 +22,14 @@ export const PageManagement: React.FC = () => {
   const [selectedLang, setSelectedLang] = useState<SitePageLang>(LANGUAGES[0].code);
   const [draftContent, setDraftContent] = useState<SitePage['content']>({});
   const [draftContactEmail, setDraftContactEmail] = useState('');
+  const [draftShowContactForm, setDraftShowContactForm] = useState(true);
   const [saved, setSaved] = useState(false);
+
+  // Pages are fetched once on app load; re-fetch on entering this screen so content added
+  // directly in the database (or saved from another tab) is reflected here.
+  useEffect(() => {
+    refresh();
+  }, []);
 
   // Only (re-)initialize the draft when switching pages, never when `pages` changes in the
   // background (e.g. a toggle elsewhere triggers a refresh) — otherwise in-progress edits and
@@ -31,6 +39,7 @@ export const PageManagement: React.FC = () => {
     const page = pages.find(p => p.page_key === selectedKey);
     setDraftContent(page?.content ?? {});
     setDraftContactEmail(page?.contact_email ?? '');
+    setDraftShowContactForm(page?.show_contact_form ?? true);
     setSaved(false);
   }, [selectedKey, loading]);
 
@@ -53,14 +62,15 @@ export const PageManagement: React.FC = () => {
 
   const allLangsFilled = LANGUAGES.every(lang => (draftContent[lang.code] ?? '').trim().length > 0);
   const isContact = selectedKey === 'contact';
-  const emailValid = !isContact || EMAIL_PATTERN.test(draftContactEmail.trim());
+  const emailValid = !isContact || !draftShowContactForm || EMAIL_PATTERN.test(draftContactEmail.trim());
   const canSave = allLangsFilled && emailValid;
 
   const saveContent = async () => {
     if (!selectedKey || !canSave) return;
     await Promise.all([
       ...LANGUAGES.map(lang => sitePagesApi.setContent(selectedKey, lang.code, draftContent[lang.code] ?? '')),
-      ...(isContact ? [sitePagesApi.setContactEmail(draftContactEmail.trim())] : []),
+      ...(isContact ? [sitePagesApi.setShowContactForm(draftShowContactForm)] : []),
+      ...(isContact && draftShowContactForm ? [sitePagesApi.setContactEmail(draftContactEmail.trim())] : []),
     ]);
     refresh();
     setSaved(true);
@@ -70,26 +80,31 @@ export const PageManagement: React.FC = () => {
     <CsPage>
       <div className="cs-main-wrapper pt-10 pb-16">
         <div className="cs-container">
-          <HrefLink href="/beheer" className="text-[var(--cs-primary)] no-underline font-medium hover:underline">
-            {t('sm_back_to_hub')}
+          <HrefLink href="/beheer" className="inline-flex items-center gap-1 text-[var(--cs-primary)] no-underline font-medium hover:underline">
+            <ArrowLeftIcon aria-hidden="true" /> {t('sm_back_to_hub')}
           </HrefLink>
 
           <h1 className="text-3xl text-[var(--cs-primary)] mt-4 mb-6">{t('sm_tile_pages_title')}</h1>
 
-          <div className={`grid grid-cols-1 gap-6 ${selectedKey ? 'md:grid-cols-[300px_1fr]' : ''}`}>
+          <div className={`grid grid-cols-1 gap-6 ${selectedKey ? 'md:grid-cols-[380px_1fr]' : ''}`}>
             <ul className="list-none m-0 p-0 bg-white rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.07)] divide-y divide-gray-100">
               {pages.map((page, index) => {
                 const key = page.page_key;
                 return (
                   <li
                     key={key}
-                    className={`flex items-center justify-between px-4 py-3 ${
+                    className={`flex items-center justify-between gap-2 px-4 py-3 ${
                       selectedKey === key ? 'bg-gray-50' : ''
                     }`}
                   >
-                    <span className={selectedKey === key ? 'font-semibold' : ''}>{t(`sm_pages_page_${key}`)}</span>
+                    <span
+                      className={`truncate min-w-0 ${selectedKey === key ? 'font-semibold' : ''}`}
+                      title={t(`sm_pages_page_${key}`)}
+                    >
+                      {t(`sm_pages_page_${key}`)}
+                    </span>
 
-                    <span className="flex items-center gap-3">
+                    <span className="flex items-center gap-3 flex-shrink-0">
                       <span className="text-xs text-gray-500 w-12">
                         {isActive(key) ? t('sm_pages_active') : t('sm_pages_inactive')}
                       </span>
@@ -138,9 +153,18 @@ export const PageManagement: React.FC = () => {
 
             {selectedKey && (
               <div className="bg-white rounded-[10px] shadow-[0_2px_8px_rgba(0,0,0,0.07)] p-6">
-                <h2 className="text-xl font-semibold text-[var(--cs-primary)] mb-4">
-                  {t(`sm_pages_page_${selectedKey}`)}
-                </h2>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-semibold text-[var(--cs-primary)]">
+                    {t(`sm_pages_page_${selectedKey}`)}
+                  </h2>
+                  <button
+                    onClick={() => setSelectedKey(null)}
+                    aria-label={t('sm_pages_close')}
+                    className="bg-transparent border-none cursor-pointer text-gray-500 hover:text-gray-800 text-lg leading-none p-1"
+                  >
+                    ✕
+                  </button>
+                </div>
 
                 <div className="flex gap-2 mb-4">
                   {LANGUAGES.map(lang => (
@@ -153,7 +177,7 @@ export const PageManagement: React.FC = () => {
                           : 'bg-transparent text-gray-600 border-gray-300'
                       }`}
                     >
-                      {lang.label}
+                      {t(`lang_${lang.code}`)}
                       {!(draftContent[lang.code] ?? '').trim() && <span className="text-red-500 ml-1">•</span>}
                     </button>
                   ))}
@@ -170,19 +194,35 @@ export const PageManagement: React.FC = () => {
                 />
 
                 {isContact && (
-                  <label className="flex flex-col gap-1 mt-4">
-                    <span className="text-sm font-medium text-gray-700">{t('sm_pages_contact_email_label')}</span>
-                    <input
-                      type="email"
-                      value={draftContactEmail}
-                      onChange={e => {
-                        setDraftContactEmail(e.target.value);
-                        setSaved(false);
-                      }}
-                      placeholder={t('sm_pages_contact_email_placeholder')}
-                      className="border border-gray-300 rounded-lg p-2 max-w-sm"
-                    />
-                  </label>
+                  <>
+                    <div className="flex items-center gap-3 mt-4">
+                      <ToggleSwitch
+                        checked={draftShowContactForm}
+                        onChange={() => {
+                          setDraftShowContactForm(prev => !prev);
+                          setSaved(false);
+                        }}
+                        label={t('sm_pages_contact_show_form')}
+                      />
+                      <span className="text-sm font-medium text-gray-700">{t('sm_pages_contact_show_form')}</span>
+                    </div>
+
+                    {draftShowContactForm && (
+                      <label className="flex flex-col gap-1 mt-4">
+                        <span className="text-sm font-medium text-gray-700">{t('sm_pages_contact_email_label')}</span>
+                        <input
+                          type="email"
+                          value={draftContactEmail}
+                          onChange={e => {
+                            setDraftContactEmail(e.target.value);
+                            setSaved(false);
+                          }}
+                          placeholder={t('sm_pages_contact_email_placeholder')}
+                          className="border border-gray-300 rounded-lg p-2 max-w-sm"
+                        />
+                      </label>
+                    )}
+                  </>
                 )}
 
                 <div className="flex items-center gap-3 mt-4">

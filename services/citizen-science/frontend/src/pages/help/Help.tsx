@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import ReactMarkdown from 'react-markdown';
 import { CsPage } from '../../components/CsPage';
+import { CsMarkdown } from '../../components/CsMarkdown';
 import { useSitePages } from '../../contexts/SitePagesContext';
 
 export const Help: React.FC = () => {
@@ -19,10 +19,10 @@ export const Help: React.FC = () => {
             <h1 className="text-4xl text-[var(--cs-primary)] mb-4">{t('help_title')}</h1>
           </header>
 
-          <hr className="mb-8" />
+        
 
           <section>
-            {dbContent ? <ReactMarkdown>{dbContent}</ReactMarkdown> : <p className="text-base text-gray-600">{t('help_empty')}</p>}
+            {dbContent ? <CsMarkdown content={dbContent} /> : <p className="text-base text-gray-600">{t('help_empty')}</p>}
           </section>
 
         </div>

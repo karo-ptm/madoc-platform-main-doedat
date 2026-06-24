@@ -81,6 +81,7 @@ export type SitePage = {
   is_active: boolean;
   content: Partial<Record<SitePageLang, string>>;
   contact_email: string | null;
+  show_contact_form: boolean;
   sort_order: number;
   updated_at: string;
 };
@@ -96,6 +97,9 @@ export const sitePagesApi = {
 
   setContactEmail: (email: string) =>
     csFetch<void>('/site-pages/contact/email', { method: 'PUT', body: JSON.stringify({ email }) }),
+
+  setShowContactForm: (showForm: boolean) =>
+    csFetch<void>('/site-pages/contact/show-form', { method: 'PUT', body: JSON.stringify({ showForm }) }),
 
   setOrder: (order: SitePageKey[]) =>
     csFetch<void>('/site-pages/order', { method: 'PUT', body: JSON.stringify({ order }) }),
@@ -149,4 +153,49 @@ export const announcementsApi = {
     csFetch<Announcement>(`/announcements/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
   remove: (id: Announcement['id']) => csFetch<void>(`/announcements/${id}`, { method: 'DELETE' }),
+};
+
+export type Institution = {
+  id: number;
+  site_id: number;
+  slug: string;
+  name: Partial<Record<SitePageLang, string>>;
+  description: Partial<Record<SitePageLang, string>>;
+  email: string | null;
+  phone: string | null;
+  website: string | null;
+  logo: string | null;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type InstitutionInput = {
+  name: Partial<Record<SitePageLang, string>>;
+  description: Partial<Record<SitePageLang, string>>;
+  email: string | null;
+  phone: string | null;
+  website: string | null;
+  logo: string | null;
+  isActive: boolean;
+};
+
+export const institutionsApi = {
+  listActive: () => csFetch<{ institutions: Institution[] }>(`/institutions/active?slug=${getSiteSlug()}`),
+
+  getActive: (slug: string) => csFetch<Institution>(`/institutions/active/${slug}?slug=${getSiteSlug()}`),
+
+  listAdmin: () => csFetch<{ institutions: Institution[] }>('/institutions'),
+
+  create: (data: InstitutionInput) =>
+    csFetch<Institution>('/institutions', { method: 'POST', body: JSON.stringify(data) }),
+
+  update: (id: Institution['id'], data: InstitutionInput) =>
+    csFetch<Institution>(`/institutions/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+
+  remove: (id: Institution['id']) => csFetch<void>(`/institutions/${id}`, { method: 'DELETE' }),
+
+  setOrder: (order: Institution['id'][]) =>
+    csFetch<void>('/institutions/order', { method: 'PUT', body: JSON.stringify({ order }) }),
 };
