@@ -3,7 +3,7 @@ import { CaptureModel, ModelFields, NestedModelFields, StructureNode } from '../
 import { AnnotationDocument } from '../../../capture-model/types/document';
 import { BaseField } from '../../../capture-model/types/field-types';
 import { fieldRegistry } from './fields/registry';
-import { DocumentPath } from './document';
+import { DocumentPath, pathsEqual } from './document';
 
 export interface CaptureModelFormProps {
   model: CaptureModel;
@@ -12,8 +12,65 @@ export interface CaptureModelFormProps {
   onSaveDraft: () => void;
   onSubmit: () => void;
   saving?: boolean;
+  /** Brief success message shown next to the save/submit buttons after a successful save. */
+  confirmation?: string | null;
   /** Fires whenever the resolved 'model' node changes (immediately if structure has no choice step) — the caller needs this node's `fields`/`id` to submit a revision. */
   onActiveStructureChange?: (node: StructureNode & { type: 'model' }) => void;
+  /** Path of the field currently being drawn on the image, if any — drives the "draw"/"cancel" control on that field's row. */
+  drawingPath?: DocumentPath | null;
+  /** User clicked "Teken op het beeld" for a field that has a selector configured. */
+  onRequestDraw?: (path: DocumentPath) => void;
+  /** User cancelled the in-progress draw. */
+  onCancelDraw?: () => void;
+  /** User cleared a previously drawn region. */
+  onClearSelector?: (path: DocumentPath) => void;
+  /** Toont het formulier als niet-bewerkbaar met een banner. */
+  readOnly?: boolean;
+  /** Banner-tekst die bovenaan het formulier verschijnt als readOnly true is. */
+  readOnlyBanner?: string;
+}
+
+interface SelectorControls {
+  drawingPath?: DocumentPath | null;
+  onRequestDraw?: (path: DocumentPath) => void;
+  onCancelDraw?: () => void;
+  onClearSelector?: (path: DocumentPath) => void;
+}
+
+function SelectorControl({ path, hasRegion, isDrawing, controls }: {
+  path: DocumentPath;
+  hasRegion: boolean;
+  isDrawing: boolean;
+  controls: SelectorControls;
+}) {
+  if (isDrawing) {
+    return (
+      <div className="mt-1 flex items-center gap-2 text-[0.8rem] text-[var(--cs-primary)]">
+        <span>Sleep op de afbeelding om een gebied te markeren...</span>
+        <button type="button" className="text-gray-500 underline" onClick={() => controls.onCancelDraw?.()}>
+          Annuleren
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-1 flex items-center gap-2 text-[0.8rem]">
+      {hasRegion && <span className="text-[var(--cs-primary)]">✓ Gebied gemarkeerd</span>}
+      <button
+        type="button"
+        className="text-[var(--cs-primary)] underline"
+        onClick={() => controls.onRequestDraw?.(path)}
+      >
+        {hasRegion ? 'Opnieuw tekenen' : 'Teken op het beeld'}
+      </button>
+      {hasRegion && (
+        <button type="button" className="text-gray-500 underline" onClick={() => controls.onClearSelector?.(path)}>
+          Wissen
+        </button>
+      )}
+    </div>
+  );
 }
 
 function isEntityList(entry: Array<BaseField> | Array<AnnotationDocument>): entry is Array<AnnotationDocument> {
@@ -131,6 +188,7 @@ function EntityFieldset({
   pathPrefix,
   term,
   onChange,
+  selectorControls,
 }: {
   label: string;
   required: boolean;
@@ -139,6 +197,7 @@ function EntityFieldset({
   pathPrefix: DocumentPath;
   term: string;
   onChange: CaptureModelFormProps['onChange'];
+  selectorControls: SelectorControls;
 }) {
   const [open, setOpen] = useState(true);
 
@@ -161,7 +220,7 @@ function EntityFieldset({
         <div className="px-3 pb-3">
           {entities.map((entity, idx) => (
             <div key={entity.id ?? idx} className="mb-2">
-              {renderFields(nestedFields, entity, [...pathPrefix, term, idx], onChange)}
+              {renderFields(nestedFields, entity, [...pathPrefix, term, idx], onChange, selectorControls)}
             </div>
           ))}
         </div>
@@ -170,7 +229,13 @@ function EntityFieldset({
   );
 }
 
-function renderFields(fields: ModelFields, document: AnnotationDocument, pathPrefix: DocumentPath, onChange: CaptureModelFormProps['onChange']) {
+function renderFields(
+  fields: ModelFields,
+  document: AnnotationDocument,
+  pathPrefix: DocumentPath,
+  onChange: CaptureModelFormProps['onChange'],
+  selectorControls: SelectorControls
+) {
   return fields.map(entry => {
     const isNested = Array.isArray(entry);
     const term = isNested ? (entry as NestedModelFields)[0] : (entry as string);
@@ -190,6 +255,7 @@ function renderFields(fields: ModelFields, document: AnnotationDocument, pathPre
           pathPrefix={pathPrefix}
           term={term}
           onChange={onChange}
+          selectorControls={selectorControls}
         />
       );
     }
@@ -210,13 +276,37 @@ function renderFields(fields: ModelFields, document: AnnotationDocument, pathPre
           ) : (
             <p className="text-[0.8rem] text-gray-400">Veldtype "{field.type}" wordt nog niet ondersteund.</p>
           )}
+          {field.selector && (
+            <SelectorControl
+              path={path}
+              hasRegion={!!field.selector.state}
+              isDrawing={pathsEqual(selectorControls.drawingPath, path)}
+              controls={selectorControls}
+            />
+          )}
         </div>
       );
     });
   });
 }
 
-export function CaptureModelForm({ model, document, onChange, onSaveDraft, onSubmit, saving, onActiveStructureChange }: CaptureModelFormProps) {
+export function CaptureModelForm({
+  model,
+  document,
+  onChange,
+  onSaveDraft,
+  onSubmit,
+  saving,
+  confirmation,
+  onActiveStructureChange,
+  drawingPath,
+  onRequestDraw,
+  onCancelDraw,
+  onClearSelector,
+  readOnly,
+  readOnlyBanner,
+}: CaptureModelFormProps) {
+  const selectorControls: SelectorControls = { drawingPath, onRequestDraw, onCancelDraw, onClearSelector };
   // A choice node just picks between alternative 'model' nodes — this stack lets the user
   // step back through nested choices instead of re-rendering a separate "choice screen".
   const [stack, setStack] = useState<StructureNode[]>([resolveSingleChoice(model.structure)]);
@@ -242,23 +332,30 @@ export function CaptureModelForm({ model, document, onChange, onSaveDraft, onSub
 
   if (current.type === 'choice') {
     return (
-      <div className="p-5">
-        {stack.length > 1 && (
-          <button className="text-[0.85rem] text-[var(--cs-primary)] mb-3" onClick={() => setStack(s => s.slice(0, -1))}>
-            ← Terug
-          </button>
+      <div className="flex flex-col h-full">
+        {readOnly && readOnlyBanner && (
+          <div className="px-5 py-3 bg-amber-50 border-b border-amber-200 text-amber-800 text-[0.88rem] font-medium flex-shrink-0">
+            {readOnlyBanner}
+          </div>
         )}
-        <p className="text-[0.95rem] font-medium text-gray-800 mb-3">{current.label}</p>
-        <div className="flex flex-col gap-2">
-          {current.items.map(item => (
-            <button
-              key={item.id}
-              className="px-4 py-2 bg-white border border-[var(--cs-primary)] text-[var(--cs-primary)] rounded text-[0.9rem] text-left hover:bg-[var(--cs-primary)] hover:text-white"
-              onClick={() => setStack(s => [...s, resolveSingleChoice(item)])}
-            >
-              {item.label}
+        <div className={`p-5 ${readOnly ? 'pointer-events-none opacity-60 select-none' : ''}`}>
+          {stack.length > 1 && (
+            <button className="text-[0.85rem] text-[var(--cs-primary)] mb-3" onClick={() => setStack(s => s.slice(0, -1))}>
+              ← Terug
             </button>
-          ))}
+          )}
+          <p className="text-[0.95rem] font-medium text-gray-800 mb-3">{current.label}</p>
+          <div className="flex flex-col gap-2">
+            {current.items.map(item => (
+              <button
+                key={item.id}
+                className="px-4 py-2 bg-white border border-[var(--cs-primary)] text-[var(--cs-primary)] rounded text-[0.9rem] text-left hover:bg-[var(--cs-primary)] hover:text-white"
+                onClick={() => setStack(s => [...s, resolveSingleChoice(item)])}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -266,6 +363,11 @@ export function CaptureModelForm({ model, document, onChange, onSaveDraft, onSub
 
   return (
     <div className="flex flex-col h-full">
+      {readOnly && readOnlyBanner && (
+        <div className="px-5 py-3 bg-amber-50 border-b border-amber-200 text-amber-800 text-[0.88rem] font-medium flex-shrink-0">
+          {readOnlyBanner}
+        </div>
+      )}
       {stack.length > 1 && (
         <div className="px-5 pt-3">
           <button className="text-[0.85rem] text-[var(--cs-primary)]" onClick={() => setStack(s => s.slice(0, -1))}>
@@ -273,37 +375,44 @@ export function CaptureModelForm({ model, document, onChange, onSaveDraft, onSub
           </button>
         </div>
       )}
-      <div className="flex-1 min-h-0 px-5 py-5 pb-2 overflow-y-auto">
+      <div className={`flex-1 min-h-0 px-5 py-5 pb-2 overflow-y-auto ${readOnly ? 'pointer-events-none opacity-60 select-none' : ''}`}>
         {hasVisibleRequiredField(current.fields, document) && (
           <p className="text-[0.78rem] text-gray-500 mb-3">
             <span className="text-red-500">*</span> verplicht veld
           </p>
         )}
-        {renderFields(current.fields, document, [], onChange)}
+        {renderFields(current.fields, document, [], onChange, selectorControls)}
       </div>
-      <div className="px-5 py-3 border-t border-gray-300 bg-gray-50">
-        {missingRequired.length > 0 && (
-          <p className="text-[0.8rem] text-red-600 mb-2">
-            Vul eerst de verplichte velden in: {missingRequired.join(', ')}
-          </p>
-        )}
-        <div className="flex gap-2">
-          <button
-            className="px-4 py-2 bg-white border border-[var(--cs-primary)] text-[var(--cs-primary)] rounded text-[0.9rem] disabled:opacity-50"
-            onClick={onSaveDraft}
-            disabled={saving}
-          >
-            Opslaan als concept
-          </button>
-          <button
-            className="px-4 py-2 bg-[var(--cs-primary)] text-white rounded text-[0.9rem] disabled:opacity-50"
-            onClick={handleSubmit}
-            disabled={saving}
-          >
-            Indienen
-          </button>
+      {!readOnly && (
+        <div className="px-5 py-3 border-t border-gray-300 bg-gray-50">
+          {missingRequired.length > 0 && (
+            <p className="text-[0.8rem] text-red-600 mb-2">
+              Vul eerst de verplichte velden in: {missingRequired.join(', ')}
+            </p>
+          )}
+          <div className="flex gap-2 items-center">
+            <button
+              className="px-4 py-2 bg-white border border-[var(--cs-primary)] text-[var(--cs-primary)] rounded text-[0.9rem] disabled:opacity-50"
+              onClick={onSaveDraft}
+              disabled={saving}
+            >
+              Opslaan als concept
+            </button>
+            <button
+              className="px-4 py-2 bg-[var(--cs-primary)] text-white rounded text-[0.9rem] disabled:opacity-50"
+              onClick={handleSubmit}
+              disabled={saving}
+            >
+              Indienen
+            </button>
+            {confirmation && (
+              <span className="text-[0.9rem] text-[var(--cs-primary)] font-medium">
+                <span aria-hidden="true">✓</span> {confirmation}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

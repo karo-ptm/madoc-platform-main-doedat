@@ -115,6 +115,23 @@ export function requestMadocUserIdentity(context: Context): MadocUserIdentity | 
 }
 
 /**
+ * Returns the requesting user's identity if they are authenticated and a site admin,
+ * or an unauthorized/forbidden Response to return directly from the route handler.
+ */
+export function requireSiteAdmin(context: Context): MadocUserIdentity | Response {
+  const identity = requestMadocUserIdentity(context);
+  if (!identity) {
+    return context.text('Unauthorized', 401);
+  }
+
+  if (!identity.scope.includes('site.admin')) {
+    return context.text('Forbidden', 403);
+  }
+
+  return identity;
+}
+
+/**
  * Resolves the site id for requests that may come from logged-out visitors (no JWT).
  * Logged-in users resolve instantly from their JWT; anonymous visitors are resolved
  * via the `slug` query param against Madoc's public site-by-slug lookup.

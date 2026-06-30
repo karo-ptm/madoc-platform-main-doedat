@@ -30,6 +30,7 @@ declare module 'openseadragon' {
     interface Viewport {
       setRotation(degrees: number): void;
       viewerElementToImageCoordinates(pixel: Point): Point;
+      imageToViewportRectangle(rect: Rect): Rect;
     }
 
     interface Viewer {
@@ -38,6 +39,7 @@ declare module 'openseadragon' {
       addOverlay(element: HTMLElement, location: Rect): void;
       updateOverlay(element: HTMLElement, location: Rect): void;
       removeOverlay(element: HTMLElement): void;
+      setMouseNavEnabled(enabled: boolean): void;
       destroy(): void;
     }
 

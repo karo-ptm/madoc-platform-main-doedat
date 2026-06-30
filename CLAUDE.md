@@ -4,6 +4,24 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
+
+## Verplichte aankondiging voor elke code-aanpassing
+
+Voordat je ENIGE file aanpast (edit, create, delete) — ook bij kleine fixes — 
+schrijf je eerst, als gewone tekst in je antwoord, dit blokje:
+
+**Probleem:** [wat is er kapot/ontbrekend, in 1-2 zinnes, concreet — geen 
+herhaling van de user-vraag maar de technische oorzaak die je hebt gevonden]
+**Aanpak:** [welke file(s), welke functie/regel, wat verandert er]
+**Risico:** [wat zou er kunnen breken, of "geen" als je dat zeker weet]
+
+Pas NA dit blokje mag je de edit-tool aanroepen. Dit geldt voor elke 
+aanpassing, ook losse one-liners. Geen plan mode, geen apart bestand — 
+gewoon deze 3 regels inline in je antwoord, elke keer opnieuw.
+
+Als je dit blokje overslaat, is dat een fout — corrigeer het direct zodra 
+het wordt opgemerkt.
+
 ## 1. Think Before Coding
 
 **Don't assume. Don't hide confusion. Surface tradeoffs.**

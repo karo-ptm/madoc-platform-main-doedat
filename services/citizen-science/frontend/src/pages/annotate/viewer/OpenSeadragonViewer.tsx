@@ -14,6 +14,8 @@ export interface OpenSeadragonViewerProps {
   drawingSelector?: boolean;
   onSelectorDrawn?: (state: BoxSelectorState) => void;
   onCancelDrawing?: () => void;
+  /** Regions already saved on other fields, drawn as persistent (non-interactive) overlays. */
+  savedSelectors?: Array<{ id: string; state: BoxSelectorState }>;
 }
 
 const btnClass =
@@ -30,6 +32,7 @@ export function OpenSeadragonViewer({
   drawingSelector,
   onSelectorDrawn,
   onCancelDrawing,
+  savedSelectors,
 }: OpenSeadragonViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<OpenSeadragon.Viewer | null>(null);
@@ -62,10 +65,14 @@ export function OpenSeadragonViewer({
     if (canvasEl) canvasEl.style.filter = `brightness(${brightness}%)`;
   }, [brightness]);
 
-  // Box-selector drag-to-draw, active only while `drawingSelector` is true.
+  // Box-selector drag-to-draw, active only while `drawingSelector` is true. Mouse nav (pan/zoom)
+  // is disabled for the duration — otherwise OpenSeadragon's own drag-to-pan handler fights this
+  // tracker for the same drag gesture and the image moves under the box instead of drawing it.
   useEffect(() => {
     const viewer = viewerRef.current;
     if (!viewer || !drawingSelector) return;
+
+    viewer.setMouseNavEnabled(false);
 
     let start: OpenSeadragon.Point | null = null;
     let overlayEl: HTMLDivElement | null = null;
@@ -78,7 +85,9 @@ export function OpenSeadragonViewer({
         overlayEl.style.position = 'absolute';
         overlayEl.style.border = '2px solid #ffb703';
         overlayEl.style.background = 'rgba(255,183,3,0.2)';
-        viewer.addOverlay(overlayEl, new OpenSeadragon.Rect(start.x, start.y, 0, 0));
+        // addOverlay/updateOverlay expect viewport-relative coordinates, not image pixels —
+        // without this conversion the box is positioned far outside the visible viewport.
+        viewer.addOverlay(overlayEl, viewer.viewport.imageToViewportRectangle(new OpenSeadragon.Rect(start.x, start.y, 0, 0)));
       },
       dragHandler: evt => {
         if (!start || !overlayEl) return;
@@ -89,7 +98,7 @@ export function OpenSeadragonViewer({
           Math.abs(current.x - start.x),
           Math.abs(current.y - start.y)
         );
-        viewer.updateOverlay(overlayEl, rect);
+        viewer.updateOverlay(overlayEl, viewer.viewport.imageToViewportRectangle(rect));
       },
       releaseHandler: evt => {
         if (!start || !overlayEl) return;
@@ -112,8 +121,35 @@ export function OpenSeadragonViewer({
     return () => {
       tracker.destroy();
       if (overlayEl) viewer.removeOverlay(overlayEl);
+      viewer.setMouseNavEnabled(true);
     };
   }, [drawingSelector, onSelectorDrawn]);
+
+  // Persistent overlays for regions already saved on other fields — non-interactive, so they
+  // don't interfere with the drag-to-draw tracker above.
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || !savedSelectors?.length) return;
+
+    const overlayEls = savedSelectors
+      .filter(({ state }) => !!state)
+      .map(({ state }) => {
+        const el = document.createElement('div');
+        el.style.position = 'absolute';
+        el.style.border = '2px solid var(--cs-primary)';
+        el.style.background = 'rgba(0,0,0,0.04)';
+        el.style.pointerEvents = 'none';
+        viewer.addOverlay(
+          el,
+          viewer.viewport.imageToViewportRectangle(new OpenSeadragon.Rect(state!.x, state!.y, state!.width, state!.height))
+        );
+        return el;
+      });
+
+    return () => {
+      overlayEls.forEach(el => viewer.removeOverlay(el));
+    };
+  }, [savedSelectors, imageServiceId]);
 
   return (
     <div className="flex flex-col h-full">

@@ -12,7 +12,7 @@ import {
   SitePageKey,
   SitePageLang,
 } from './db.js';
-import { requestMadocUserIdentity, resolveSiteId } from './jwt.js';
+import { requestMadocUserIdentity, requireSiteAdmin, resolveSiteId } from './jwt.js';
 import { mailer } from './mailer.js';
 import { isRateLimited } from './rate-limit.js';
 
@@ -277,13 +277,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.delete('/api/citizen-science/forum/topics/:id', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const topicId = Number(c.req.param('id'));
@@ -344,13 +340,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.put('/api/citizen-science/site-pages/order', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const payload = (await c.req.json().catch(() => null)) as SetPagesOrderBody | null;
@@ -363,13 +355,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.put('/api/citizen-science/site-pages/:key', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const pageKey = c.req.param('key');
@@ -387,13 +375,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.put('/api/citizen-science/site-pages/:key/content', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const pageKey = c.req.param('key');
@@ -411,13 +395,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.put('/api/citizen-science/site-pages/contact/email', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const payload = (await c.req.json().catch(() => null)) as SetContactEmailBody | null;
@@ -430,13 +410,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.put('/api/citizen-science/site-pages/contact/show-form', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const payload = (await c.req.json().catch(() => null)) as SetShowContactFormBody | null;
@@ -511,12 +487,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.get('/api/citizen-science/announcements', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const announcements = await repository.listAnnouncements(identity.siteId);
@@ -524,12 +497,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.post('/api/citizen-science/announcements', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const payload = parseAnnouncementBody((await c.req.json().catch(() => null)) as AnnouncementBody | null);
@@ -542,12 +512,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.put('/api/citizen-science/announcements/:id', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const id = Number(c.req.param('id'));
@@ -569,12 +536,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.delete('/api/citizen-science/announcements/:id', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const id = Number(c.req.param('id'));
@@ -615,12 +579,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.get('/api/citizen-science/institutions', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const institutions = await repository.listInstitutions(identity.siteId);
@@ -628,12 +589,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.post('/api/citizen-science/institutions', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const payload = parseInstitutionBody((await c.req.json().catch(() => null)) as InstitutionBody | null);
@@ -646,12 +604,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.put('/api/citizen-science/institutions/order', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const payload = (await c.req.json().catch(() => null)) as SetInstitutionsOrderBody | null;
@@ -664,12 +619,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.put('/api/citizen-science/institutions/:id', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const id = Number(c.req.param('id'));
@@ -691,12 +643,9 @@ export function createCitizenScienceApp(repository: CitizenScienceRepository): H
   });
 
   app.delete('/api/citizen-science/institutions/:id', async c => {
-    const identity = requestMadocUserIdentity(c);
-    if (!identity) {
-      return c.text('Unauthorized', 401);
-    }
-    if (!identity.scope.includes('site.admin')) {
-      return c.text('Forbidden', 403);
+    const identity = requireSiteAdmin(c);
+    if (identity instanceof Response) {
+      return identity;
     }
 
     const id = Number(c.req.param('id'));

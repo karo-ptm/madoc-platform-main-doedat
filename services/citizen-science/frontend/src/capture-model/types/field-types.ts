@@ -17,6 +17,11 @@ export interface BaseProperty {
   // on the field itself, even though madoc-ts's own TS types/hooks elsewhere use "dependant" —
   // an inconsistency in madoc-ts itself. We follow the real wire data, not the TS source.
   dependent?: string;
+  // Must be set to the submitted revision's id on any field we change — madoc-ts's
+  // extract-valid-revision-changes.ts only treats a field as part of a revision (and merges its
+  // value into the canonical document) when `field.revision === revision.id`. An untagged change
+  // is silently dropped server-side: the save request succeeds, but nothing is persisted.
+  revision?: string;
 }
 
 export interface BaseField extends BaseProperty {

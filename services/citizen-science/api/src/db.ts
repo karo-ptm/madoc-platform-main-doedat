@@ -465,30 +465,17 @@ export class CitizenScienceRepository {
   }
 
   async setPagesOrder(siteId: number, orderedKeys: SitePageKey[]): Promise<void> {
-    const client = await this.pool.connect();
-
-    try {
-      await client.query('BEGIN');
-
-      for (let i = 0; i < orderedKeys.length; i++) {
-        await client.query(
-          `
-          INSERT INTO ${this.table('site_pages')} (site_id, page_key, sort_order)
-          VALUES ($1, $2, $3)
-          ON CONFLICT (site_id, page_key) DO UPDATE
-          SET sort_order = EXCLUDED.sort_order, updated_at = NOW()
-        `,
-          [siteId, orderedKeys[i], i]
-        );
-      }
-
-      await client.query('COMMIT');
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
-    }
+    await this.runOrderedUpdate(orderedKeys, (client, pageKey, sortOrder) =>
+      client.query(
+        `
+        INSERT INTO ${this.table('site_pages')} (site_id, page_key, sort_order)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (site_id, page_key) DO UPDATE
+        SET sort_order = EXCLUDED.sort_order, updated_at = NOW()
+      `,
+        [siteId, pageKey, sortOrder]
+      )
+    );
   }
 
   async setPageActive(siteId: number, pageKey: SitePageKey, isActive: boolean): Promise<void> {
@@ -791,16 +778,29 @@ export class CitizenScienceRepository {
   }
 
   async setInstitutionsOrder(siteId: number, orderedIds: number[]): Promise<void> {
+    await this.runOrderedUpdate(orderedIds, (client, id, sortOrder) =>
+      client.query(
+        `UPDATE ${this.table('institutions')} SET sort_order = $3, updated_at = NOW() WHERE id = $1 AND site_id = $2`,
+        [id, siteId, sortOrder]
+      )
+    );
+  }
+
+  /**
+   * Runs one query per item, in index order, inside a single transaction.
+   * Used by the various `set*Order` methods to persist a new sort order.
+   */
+  private async runOrderedUpdate<T>(
+    items: T[],
+    queryFor: (client: PoolClient, item: T, index: number) => Promise<unknown>
+  ): Promise<void> {
     const client = await this.pool.connect();
 
     try {
       await client.query('BEGIN');
 
-      for (let i = 0; i < orderedIds.length; i++) {
-        await client.query(
-          `UPDATE ${this.table('institutions')} SET sort_order = $3, updated_at = NOW() WHERE id = $1 AND site_id = $2`,
-          [orderedIds[i], siteId, i]
-        );
+      for (let i = 0; i < items.length; i++) {
+        await queryFor(client, items[i], i);
       }
 
       await client.query('COMMIT');

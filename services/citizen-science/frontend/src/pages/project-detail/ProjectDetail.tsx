@@ -59,10 +59,12 @@ export const ProjectDetail: React.FC = () => {
   const stats = project.statistics;
   const completed = (stats?.[2] || 0) + (stats?.[3] || 0);
   const total = (stats?.[0] || 0) + (stats?.[1] || 0) + (stats?.[2] || 0) + (stats?.[3] || 0);
-  const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
+  const percentage = total <= 0 ? 0 : Math.max(0, Math.min(100, Math.round((completed / total) * 100)));
 
   const imageUrl = project.placeholderImage || null;
   const manifests = notStartedCollection?.collection?.items ?? [];
+  const totalManifests = notStartedCollection?.collection?.itemCount ?? 0;
+  const allTasksTaken = notStartedCollection !== undefined && manifests.length === 0 && totalManifests > 0;
 
   return (
     <CsPage>
@@ -108,7 +110,7 @@ export const ProjectDetail: React.FC = () => {
                 <button
                   className="inline-block py-[11px] px-[26px] bg-[var(--cs-primary)] text-white text-[0.95rem] font-semibold border-none rounded cursor-pointer no-underline transition-[background-color,transform] duration-200 hover:bg-[var(--cs-dark)] hover:-translate-y-[1px] disabled:opacity-65 disabled:cursor-not-allowed"
                   onClick={() => startRandom()}
-                  disabled={isStarting}
+                  disabled={isStarting || allTasksTaken}
                 >
                   {isStarting ? t('pdp_starting') : t('pdp_btn_start')}
                 </button>
@@ -124,6 +126,12 @@ export const ProjectDetail: React.FC = () => {
           </div>
 
           <AnnouncementBanner target="project" projectSlug={project.slug} />
+
+          {allTasksTaken && (
+            <div className="mb-6 px-5 py-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-[0.95rem]">
+              {t('pdp_all_tasks_taken', 'Alle taken zijn momenteel in behandeling of afgerond. Er zijn geen nieuwe taken beschikbaar.')}
+            </div>
+          )}
 
           {manifests.length > 0 && (
             <section className="mb-4">
