@@ -20,7 +20,6 @@ services:
       - storage-api
       - okra
       - dissco-cs-api
-      - dissco-cs-frontend
     links:
       - tasks-api
       - model-api
@@ -29,7 +28,6 @@ services:
       - storage-api
       - okra
       - dissco-cs-api
-      - dissco-cs-frontend
 
   madoc-ts-vite:
     build:
@@ -191,8 +189,7 @@ services:
 
   dissco-cs-api:
     build:
-      context: services/dissco-cs/api
-      dockerfile: Dockerfile
+      context: services/dissco-cs
     environment:
       - MIGRATE=true
       - POSTGRES_HOST=shared-postgres
@@ -213,11 +210,6 @@ services:
       - ./var/jwt:/app/service-jwt-responses
     links:
       - shared-postgres
-
-  dissco-cs-frontend:
-    build:
-      context: services/dissco-cs/frontend
-      dockerfile: Dockerfile
 
   storage-api:
     tty: true
